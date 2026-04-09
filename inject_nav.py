@@ -16,7 +16,7 @@ NAV_BLOCK = """<style id="sitenav-style">
   #sitenav a.nav-active { color: #fff; border-bottom-color: #3498db; }
 </style>
 <nav id="sitenav">
-  <a href="index.html">Pipeline</a>
+  <a href="../index.html">Pipeline</a>
   <a href="eda_bank_full.html">EDA</a>
   <a href="wrangling_bank_full.html">Wrangling</a>
   <a href="modeling_bank_full.html">Modelagem</a>
@@ -36,7 +36,6 @@ NAV_BLOCK = """<style id="sitenav-style">
 </script>"""
 
 FILES = [
-    "index.html",
     "eda_bank_full.html",
     "wrangling_bank_full.html",
     "modeling_bank_full.html",
@@ -59,12 +58,6 @@ for name in FILES:
         r'<style id="sitenav-style">.*?</script>',
         '', c, flags=re.DOTALL
     )
-
-    # index.html: remover nav CSS e elemento <nav> da versão anterior
-    if name == "index.html":
-        c = re.sub(r'\s*nav \{[^}]+\}', '', c)
-        c = re.sub(r'\s*nav a[^{]*\{[^}]+\}', '', c)
-        c = re.sub(r'<nav>\s*.*?</nav>\s*', '', c, flags=re.DOTALL)
 
     # final_report: remover navs próprios (classe sitenav ou sem classe)
     if name == "final_report.html":
