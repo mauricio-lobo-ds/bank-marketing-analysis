@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(**/.env.example)"
+    ],
+    "deny": [
+      "Bash(pip *)",
+      "Bash(pip3 *)",
+      "Bash(npm install*)",
+      "Bash(rm *)",
+      "Bash(curl *)",
+      "Bash(wget *)",
+      "Read(**/.env)",
+      "Read(**/.env.*)"
+    ]
+  }
+}

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calibração de Threshold — Bank Marketing</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f6fa; color: #2d3436; font-size: 14px; }
+  header { background: #6c3483; color: #fff; padding: 28px 40px; }
+  header h1 { font-size: 22px; font-weight: 600; }
+  header p { margin-top: 6px; font-size: 13px; color: #d7bde2; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+  section { background: #fff; border-radius: 8px; padding: 24px 28px; margin-bottom: 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  section h2 { font-size: 15px; font-weight: 600; color: #6c3483; border-bottom: 2px solid #dfe6e9;
+               padding-bottom: 10px; margin-bottom: 16px; text-transform: uppercase; letter-spacing: .5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: #dfe6e9; }
+  th { text-align: left; padding: 9px 12px; font-weight: 600; }
+  td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8f9fa; }
+  .checklist li { list-style: none; padding: 6px 0; border-bottom: 1px solid #f0f0f0; }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before { content: "OK  "; color: #27ae60; font-weight: 700; font-family: monospace; }
+  .decision-badge { display: inline-block; background: #6c3483; color: #fff;
+                    border-radius: 3px; padding: 1px 7px; font-size: 11px;
+                    font-weight: 700; margin-right: 6px; font-family: monospace; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .highlight { background: #f4ecf7; border-left: 4px solid #6c3483;
+               padding: 14px 18px; border-radius: 4px; margin-top: 16px; }
+  .ok { background: #d4edda; border-left: 4px solid #28a745;
+        padding: 12px 16px; border-radius: 4px; color: #155724; }
+  code { background: #f0f0f0; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+  pre { background: #f8f9fa; padding: 12px 16px; border-radius: 4px; font-size: 12px;
+        overflow-x: auto; border-left: 3px solid #dfe6e9; }
+  img { max-width: 100%; border-radius: 6px; }
+  footer { text-align: center; font-size: 12px; color: #b2bec3; padding: 20px; }
+</style>
+</head>
+<body>
+<style id="sitenav-style">
+  #sitenav { background: #1a2a3a; padding: 0 32px; position: sticky; top: 0;
+             z-index: 9999; border-bottom: 2px solid #0d1b26;
+             font-family: 'Segoe UI', Arial, sans-serif; }
+  #sitenav a { display: inline-block; color: #8fa8c0; text-decoration: none;
+               padding: 11px 16px; font-size: 13px; font-weight: 500;
+               border-bottom: 3px solid transparent; box-sizing: border-box;
+               transition: color .15s, background .15s; }
+  #sitenav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+  #sitenav a.nav-active { color: #fff; border-bottom-color: #3498db; }
+</style>
+<nav id="sitenav">
+  <a href="index.html">Pipeline</a>
+  <a href="eda_bank_full.html">EDA</a>
+  <a href="wrangling_bank_full.html">Wrangling</a>
+  <a href="modeling_bank_full.html">Modelagem</a>
+  <a href="calibration_bank_full.html">Calibracao</a>
+  <a href="final_report.html">Relatorio Final</a>
+  <a href="expert_review.html">Parecer Expert</a>
+  <a href="gestor_report.html">Visao do Gestor</a>
+  <a href="dummies_guide.html">Guia For Dummies</a>
+</nav>
+<script>
+  (function(){
+    var page = location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sitenav a').forEach(function(a){
+      if (a.getAttribute('href') === page) a.classList.add('nav-active');
+    });
+  })();
+</script>
+
+
+
+<header>
+  <h1>Calibração de Threshold — Bank Marketing</h1>
+  <p>Gerado em 2026-04-08 &nbsp;|&nbsp; Script: calibration.py
+     &nbsp;|&nbsp; Modelo: GradientBoosting</p>
+</header>
+<div class="container">
+
+  <section>
+    <h2>1. Contexto — Por que calibrar?</h2>
+    <p>Com threshold=0.5, o GradientBoosting atinge recall=0.23: <strong>77% dos
+    clientes que subscreveriam o depósito não são contactados.</strong>
+    Em telemarketing, o custo de um falso negativo (oportunidade perdida) é
+    tipicamente maior que o custo de um falso positivo (ligação extra).
+    Reduzir o threshold aumenta o recall ao custo de mais ligações por conversão
+    (menor precision). Este script encontra o ponto ótimo usando predições
+    out-of-fold no treino — sem tocar no test set (decisão L).</p>
+  </section>
+
+  <section>
+    <h2>2. Curva Precision-Recall (OOF — treino)</h2>
+    <img src="fig_precision_recall.png" alt="Curva Precision-Recall">
+  </section>
+
+  <section>
+    <h2>3. Comparação de Thresholds no Test Set</h2>
+    <table><thead><tr><th>Threshold</th><th>F1</th><th>Recall</th><th>Precision</th><th>Critério</th></tr></thead><tbody><tr><td>0.50 (padrão)</td><td>0.3338</td><td>0.2306</td><td>0.604</td><td>Default sklearn</td></tr><tr><td>0.1689 (max F1)</td><td>0.4943</td><td>0.5491</td><td>0.4493</td><td>Máximo F1 (OOF)</td></tr><tr><td>0.1983 (recall>=0.5)</td><td>0.4891</td><td>0.5095</td><td>0.4703</td><td>Recall>=0.5 com máx. precision (OOF)</td></tr></tbody></table>
+    <div class="highlight">
+      <strong>Threshold recomendado para produção: 0.1983</strong>
+      &nbsp;→&nbsp; Recall=0.5095 · Precision=0.4703 · F1=0.4891<br>
+      <small>Decisão N: com recall>=0.5, a campanha contacta a maioria dos clientes
+      interessados. A cada 100 ligações, ~47 resultam
+      em adesão (precision=0.4703).</small>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Detalhes — Threshold Max-F1 (0.1689)</h2>
+    <div class="grid-2">
+      <div>
+        <table><thead><tr><th>Real \ Previsto</th><th>y=0</th><th>y=1</th></tr></thead><tbody><tr><th>y=0</th><td>7,269</td><td>712</td></tr><tr><th>y=1</th><td>477</td><td>581</td></tr></tbody></table>
+      </div>
+      <div><pre>              precision    recall  f1-score   support
+
+           0       0.94      0.91      0.92      7981
+           1       0.45      0.55      0.49      1058
+
+    accuracy                           0.87      9039
+   macro avg       0.69      0.73      0.71      9039
+weighted avg       0.88      0.87      0.87      9039
+</pre></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>5. Detalhes — Threshold Recall>=0.5 (0.1983)</h2>
+    <div class="grid-2">
+      <div>
+        <table><thead><tr><th>Real \ Previsto</th><th>y=0</th><th>y=1</th></tr></thead><tbody><tr><th>y=0</th><td>7,374</td><td>607</td></tr><tr><th>y=1</th><td>519</td><td>539</td></tr></tbody></table>
+      </div>
+      <div><pre>              precision    recall  f1-score   support
+
+           0       0.93      0.92      0.93      7981
+           1       0.47      0.51      0.49      1058
+
+    accuracy                           0.88      9039
+   macro avg       0.70      0.72      0.71      9039
+weighted avg       0.88      0.88      0.88      9039
+</pre></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Registro de Decisões de Design</h2>
+    <ul class="checklist"><li><span class="decision-badge">Decisão L</span>Threshold calibrado no treino via OOF (cross_val_predict) — test set visto apenas na avaliação final, sem interferência na escolha do threshold</li><li><span class="decision-badge">Decisão M</span>Dois thresholds calculados: max-F1 (balanceia P e R) e recall>=0.5 (prioriza cobertura de clientes interessados)</li><li><span class="decision-badge">Decisão N</span>Threshold recomendado para produção: 0.1983 (recall>=0.5) — em telemarketing, falso negativo (oportunidade perdida) é mais custoso que falso positivo (ligação extra)</li></ul>
+  </section>
+
+  <section>
+    <h2>7. Como usar em produção</h2>
+    <pre>import joblib
+from preprocessors import Winsorizer  # necessário para deserialização
+
+model     = joblib.load("models/best_model.joblib")
+threshold = 0.1983  # decisão N
+
+y_proba = model.predict_proba(X_new)[:, 1]
+y_pred  = (y_proba >= threshold).astype(int)</pre>
+    <div class="ok" style="margin-top:12px;">
+      O pipeline serializado já embute Winsorizer + RobustScaler fitados no
+      treino. Nenhum pré-processamento manual é necessário antes da inferência.
+    </div>
+  </section>
+
+</div>
+<footer>calibration.py &mdash; Bank Marketing Threshold Calibration &mdash; 2026-04-08</footer>
+</body>
+</html>

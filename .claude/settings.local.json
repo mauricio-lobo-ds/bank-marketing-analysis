@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python:*)",
+      "Bash(C:\\\\Users\\\\mmleite\\\\Documents\\\\MyCodes\\\\MyClaudeTest\\\\venv\\\\Scripts\\\\python.exe:*)",
+      "Bash(\"/c/Users/mmleite/Documents/MyCodes/MyClaudeTest/venv/Scripts/python.exe\":*)",
+      "Bash(venv/Scripts/pytest:*)",
+      "Bash(venv/Scripts/python:*)",
+      "Bash(ls:*)",
+      "Bash(/c/Users/mmleite/Documents/MyCodes/MyClaudeTest/venv/Scripts/python:*)",
+      "Bash(venv/Scripts/pip install:*)"
+    ]
+  }
+}

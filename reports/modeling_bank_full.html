@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modeling Report — Bank Marketing</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f6fa; color: #2d3436; font-size: 14px; }
+  header { background: #1a3a5c; color: #fff; padding: 28px 40px; }
+  header h1 { font-size: 22px; font-weight: 600; }
+  header p { margin-top: 6px; font-size: 13px; color: #b2bec3; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+  section { background: #fff; border-radius: 8px; padding: 24px 28px; margin-bottom: 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  section h2 { font-size: 15px; font-weight: 600; color: #1a3a5c; border-bottom: 2px solid #dfe6e9;
+               padding-bottom: 10px; margin-bottom: 16px; text-transform: uppercase; letter-spacing: .5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: #dfe6e9; }
+  th { text-align: left; padding: 9px 12px; font-weight: 600; color: #2d3436; }
+  td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8f9fa; }
+  .checklist li { list-style: none; padding: 6px 0; border-bottom: 1px solid #f0f0f0; }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before { content: "OK  "; color: #27ae60; font-weight: 700; font-family: monospace; }
+  .decision-badge { display: inline-block; background: #1a3a5c; color: #fff;
+                    border-radius: 3px; padding: 1px 7px; font-size: 11px;
+                    font-weight: 700; margin-right: 6px; font-family: monospace; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .metric { background: #f8f9fa; border-radius: 6px; padding: 14px 18px; text-align: center; }
+  .metric .val { font-size: 28px; font-weight: 700; color: #1a3a5c; }
+  .metric .lbl { font-size: 11px; color: #636e72; margin-top: 4px; text-transform: uppercase; }
+  .info { background: #d1ecf1; border-left: 4px solid #17a2b8; padding: 12px 16px;
+          border-radius: 4px; color: #0c5460; margin-top: 12px; font-size: 13px; }
+  .ok { background: #d4edda; border-left: 4px solid #28a745; padding: 12px 16px;
+        border-radius: 4px; color: #155724; }
+  code { background: #f0f0f0; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+  pre { background: #f8f9fa; padding: 12px 16px; border-radius: 4px; font-size: 12px;
+        overflow-x: auto; border-left: 3px solid #dfe6e9; }
+  footer { text-align: center; font-size: 12px; color: #b2bec3; padding: 20px; }
+</style>
+</head>
+<body>
+<style id="sitenav-style">
+  #sitenav { background: #1a2a3a; padding: 0 32px; position: sticky; top: 0;
+             z-index: 9999; border-bottom: 2px solid #0d1b26;
+             font-family: 'Segoe UI', Arial, sans-serif; }
+  #sitenav a { display: inline-block; color: #8fa8c0; text-decoration: none;
+               padding: 11px 16px; font-size: 13px; font-weight: 500;
+               border-bottom: 3px solid transparent; box-sizing: border-box;
+               transition: color .15s, background .15s; }
+  #sitenav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+  #sitenav a.nav-active { color: #fff; border-bottom-color: #3498db; }
+</style>
+<nav id="sitenav">
+  <a href="index.html">Pipeline</a>
+  <a href="eda_bank_full.html">EDA</a>
+  <a href="wrangling_bank_full.html">Wrangling</a>
+  <a href="modeling_bank_full.html">Modelagem</a>
+  <a href="calibration_bank_full.html">Calibracao</a>
+  <a href="final_report.html">Relatorio Final</a>
+  <a href="expert_review.html">Parecer Expert</a>
+  <a href="gestor_report.html">Visao do Gestor</a>
+  <a href="dummies_guide.html">Guia For Dummies</a>
+</nav>
+<script>
+  (function(){
+    var page = location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sitenav a').forEach(function(a){
+      if (a.getAttribute('href') === page) a.classList.add('nav-active');
+    });
+  })();
+</script>
+
+
+
+<header>
+  <h1>Modeling Report — Bank Marketing Dataset</h1>
+  <p>Gerado em 2026-04-08 &nbsp;|&nbsp; Script: modeling.py
+     &nbsp;|&nbsp; Input: bank_clean.csv
+     &nbsp;|&nbsp; Modelo selecionado: <strong>GradientBoosting</strong></p>
+</header>
+<div class="container">
+
+  <section>
+    <h2>1. Configuração do Experimento</h2>
+    <div class="grid-3">
+      <div class="metric">
+        <div class="val">36,156</div>
+        <div class="lbl">Amostras de treino</div>
+      </div>
+      <div class="metric">
+        <div class="val">9,039</div>
+        <div class="lbl">Amostras de teste</div>
+      </div>
+      <div class="metric">
+        <div class="val">5-fold</div>
+        <div class="lbl">StratifiedKFold CV</div>
+      </div>
+    </div>
+    <div class="info" style="margin-top:16px;">
+      Split estratificado (80/20).
+      Positivos no treino: 11.7% &nbsp;|&nbsp;
+      Positivos no teste: 11.7%
+    </div>
+  </section>
+
+  <section>
+    <h2>2. Comparação Cross-Validation (5-fold, StratifiedKFold)</h2>
+    <p style="margin-bottom:12px;font-size:12px;color:#636e72;">
+      Métrica primária: <strong>roc_auc_mean</strong> (decisão I).
+      Modelo selecionado destacado em negrito.
+    </p>
+    <table><thead><tr><th>modelo</th><th>roc_auc_mean</th><th>roc_auc_std</th><th>f1_mean</th><th>recall_mean</th><th>precision_mean</th></tr></thead><tbody><tr><td><strong>GradientBoosting</strong></td><td>0.7955</td><td>0.0112</td><td>0.3369</td><td>0.2293</td><td>0.6359</td></tr><tr><td>RandomForest</td><td>0.7805</td><td>0.0076</td><td>0.3161</td><td>0.2113</td><td>0.6274</td></tr><tr><td>LogisticRegression</td><td>0.7648</td><td>0.009</td><td>0.3718</td><td>0.6308</td><td>0.2636</td></tr></tbody></table>
+  </section>
+
+  <section>
+    <h2>3. Avaliação no Test Set — GradientBoosting</h2>
+    <div class="grid-2" style="margin-bottom:20px;">
+      <div>
+        <p style="font-weight:600;margin-bottom:8px;">Métricas</p>
+        <table><thead><tr><th>Métrica</th><th>Valor</th></tr></thead><tbody><tr><td>ROC-AUC</td><td>0.8043</td></tr><tr><td>F1 (y=1)</td><td>0.3338</td></tr><tr><td>Recall (y=1)</td><td>0.2306</td></tr><tr><td>Precision (y=1)</td><td>0.604</td></tr></tbody></table>
+      </div>
+      <div>
+        <p style="font-weight:600;margin-bottom:8px;">Matriz de Confusão</p>
+        <table><thead><tr><th>Real \ Previsto</th><th>y=0</th><th>y=1</th></tr></thead><tbody><tr><th>y=0</th><td>7,821</td><td>160</td></tr><tr><th>y=1</th><td>814</td><td>244</td></tr></tbody></table>
+        <p style="margin-top:8px;font-size:12px;color:#636e72;">
+          Linhas = classes reais &nbsp;|&nbsp; Colunas = classes previstas
+        </p>
+      </div>
+    </div>
+    <pre>              precision    recall  f1-score   support
+
+           0       0.91      0.98      0.94      7981
+           1       0.60      0.23      0.33      1058
+
+    accuracy                           0.89      9039
+   macro avg       0.75      0.61      0.64      9039
+weighted avg       0.87      0.89      0.87      9039
+</pre>
+  </section>
+
+  <section>
+    <h2>4. Feature Importances — Top 20</h2>
+    <table><thead><tr><th>Feature</th><th>Importância</th></tr></thead><tbody><tr><td>previous_outcome_success</td><td>0.33990400356968337</td></tr><tr><td>age</td><td>0.10291507588933091</td></tr><tr><td>housing</td><td>0.07475521853372857</td></tr><tr><td>education</td><td>0.055739814785086425</td></tr><tr><td>campaign</td><td>0.04205498674800065</td></tr><tr><td>month_mar</td><td>0.04129754104149893</td></tr><tr><td>month_apr</td><td>0.037605342200611035</td></tr><tr><td>month_jun</td><td>0.03738697113887575</td></tr><tr><td>month_oct</td><td>0.03395845371595676</td></tr><tr><td>contact_unknown</td><td>0.03308431589144718</td></tr><tr><td>month_sep</td><td>0.02206910818239366</td></tr><tr><td>default</td><td>0.019377156768730395</td></tr><tr><td>month_feb</td><td>0.01856525372812729</td></tr><tr><td>balance</td><td>0.017671996345722703</td></tr><tr><td>contact_cellular</td><td>0.017268357528709585</td></tr><tr><td>month_dec</td><td>0.010870285125690804</td></tr><tr><td>month_nov</td><td>0.010159660566296368</td></tr><tr><td>marital_married</td><td>0.00917191790420694</td></tr><tr><td>month_aug</td><td>0.007661349729386119</td></tr><tr><td>loan</td><td>0.007042514431962129</td></tr></tbody></table>
+  </section>
+
+  <section>
+    <h2>5. Registro de Decisões de Design</h2>
+    <p style="margin-bottom:14px;font-size:13px;color:#636e72;">
+      Decisões tomadas nesta etapa de modelagem, complementando as decisões
+      de wrangling (A–F). Referência cruzada: ADR-0002 (scaling), ADR-0003 (seleção de modelo).
+    </p>
+    <ul class="checklist"><li><span class="decision-badge">Decisão E</span>class_weight='balanced' para LR e RF — sem SMOTE (aplicado diretamente no classificador, sem risco de leakage de oversampling no CV)</li><li><span class="decision-badge">Decisão F</span>Winsorizer + RobustScaler dentro do sklearn.Pipeline — fit exclusivo no X_train (ADR-0002)</li><li><span class="decision-badge">Decisão G</span>StratifiedKFold 5-fold + stratify no train_test_split — garante proporção da classe minoritária em todos os folds</li><li><span class="decision-badge">Decisão H</span>Winsorização p1/p99 aplicada a todos os NUMERIC_COLS (age, balance, campaign, previous, day) — mais conservador que selecionar colunas manualmente</li><li><span class="decision-badge">Decisão I</span>ROC-AUC como métrica primária de seleção — robusta a threshold e a desbalanceamento; recall da classe positiva como métrica secundária de monitoramento</li><li><span class="decision-badge">Decisão J</span>day tratado como numérico contínuo e escalado com RobustScaler — tratamento cíclico (sin/cos) avaliado como melhoria futura</li><li><span class="decision-badge">Decisão K</span>Modelo selecionado: GradientBoosting — maior roc_auc_mean no cross-validation (ver tabela de resultados)</li></ul>
+  </section>
+
+  <section>
+    <h2>6. Pontos em Aberto para Revisão</h2>
+    <ul>
+      <li>GradientBoosting não suporta <code>class_weight</code> nativamente — avalie
+          <code>HistGradientBoostingClassifier</code> (sklearn ≥ 1.2) ou
+          <code>sample_weight</code> customizado se quiser explorar mais.</li>
+      <li>Threshold de decisão fixo em 0.5: com desbalanceamento 88/12 pode ser subótimo.
+          Considere calibração de threshold via curva precision-recall.</li>
+      <li>Hyperparameter tuning não realizado: <code>GridSearchCV</code> ou
+          <code>Optuna</code> podem melhorar o modelo selecionado.</li>
+      <li>day como numérico contínuo (decisão J): avaliar encoding cíclico
+          (sin/cos) em próxima iteração.</li>
+      <li><code>education</code> com unknown=0: verificar se o coeficiente/importância
+          de education é significativo e se o encoding ordinal é adequado.</li>
+      <li>Modelo salvo em <code>models/best_model.joblib</code> —
+          incluir o pipeline completo (preprocessor + classifier) garante que
+          inferência em produção aplique o mesmo pré-processamento.</li>
+    </ul>
+  </section>
+
+</div>
+<footer>modeling.py &mdash; Bank Marketing Modeling Pipeline &mdash; 2026-04-08</footer>
+</body>
+</html>

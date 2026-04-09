@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wrangling Report — Bank Marketing</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f6fa; color: #2d3436; font-size: 14px; }
+  header { background: #2c3e50; color: #fff; padding: 28px 40px; }
+  header h1 { font-size: 22px; font-weight: 600; }
+  header p { margin-top: 6px; font-size: 13px; color: #b2bec3; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+  section { background: #fff; border-radius: 8px; padding: 24px 28px; margin-bottom: 24px;
+             box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  section h2 { font-size: 15px; font-weight: 600; color: #2c3e50; border-bottom: 2px solid #dfe6e9;
+                padding-bottom: 10px; margin-bottom: 16px; text-transform: uppercase; letter-spacing: .5px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead tr { background: #dfe6e9; }
+  th { text-align: left; padding: 9px 12px; font-weight: 600; color: #2d3436; }
+  td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8f9fa; }
+  .checklist li { list-style: none; padding: 6px 0; border-bottom: 1px solid #f0f0f0; }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before { content: "OK  "; color: #27ae60; font-weight: 700; font-family: monospace; }
+  .decision-badge { display: inline-block; background: #2c3e50; color: #fff;
+                     border-radius: 3px; padding: 1px 7px; font-size: 11px;
+                     font-weight: 700; margin-right: 6px; font-family: monospace; }
+  .decision-f { background: #e17055; }
+  ul { padding-left: 20px; }
+  ul li { padding: 4px 0; line-height: 1.5; }
+  .alert { background: #fff3cd; border-left: 4px solid #ffc107; padding: 12px 16px; border-radius: 4px; }
+  .ok { background: #d4edda; border-left: 4px solid #28a745; padding: 12px 16px; border-radius: 4px; color: #155724; }
+  .info { background: #d1ecf1; border-left: 4px solid #17a2b8; padding: 12px 16px; border-radius: 4px; color: #0c5460; margin-top: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .metric { background: #f8f9fa; border-radius: 6px; padding: 14px 18px; text-align: center; }
+  .metric .val { font-size: 26px; font-weight: 700; color: #2c3e50; }
+  .metric .lbl { font-size: 11px; color: #636e72; margin-top: 4px; text-transform: uppercase; }
+  .sample-wrap { overflow-x: auto; }
+  code { background: #f0f0f0; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+  footer { text-align: center; font-size: 12px; color: #b2bec3; padding: 20px; }
+</style>
+</head>
+<body>
+<style id="sitenav-style">
+  #sitenav { background: #1a2a3a; padding: 0 32px; position: sticky; top: 0;
+             z-index: 9999; border-bottom: 2px solid #0d1b26;
+             font-family: 'Segoe UI', Arial, sans-serif; }
+  #sitenav a { display: inline-block; color: #8fa8c0; text-decoration: none;
+               padding: 11px 16px; font-size: 13px; font-weight: 500;
+               border-bottom: 3px solid transparent; box-sizing: border-box;
+               transition: color .15s, background .15s; }
+  #sitenav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+  #sitenav a.nav-active { color: #fff; border-bottom-color: #3498db; }
+</style>
+<nav id="sitenav">
+  <a href="index.html">Pipeline</a>
+  <a href="eda_bank_full.html">EDA</a>
+  <a href="wrangling_bank_full.html">Wrangling</a>
+  <a href="modeling_bank_full.html">Modelagem</a>
+  <a href="calibration_bank_full.html">Calibracao</a>
+  <a href="final_report.html">Relatorio Final</a>
+  <a href="expert_review.html">Parecer Expert</a>
+  <a href="gestor_report.html">Visao do Gestor</a>
+  <a href="dummies_guide.html">Guia For Dummies</a>
+</nav>
+<script>
+  (function(){
+    var page = location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sitenav a').forEach(function(a){
+      if (a.getAttribute('href') === page) a.classList.add('nav-active');
+    });
+  })();
+</script>
+
+
+
+<header>
+  <h1>Wrangling Report — Bank Marketing Dataset</h1>
+  <p>Gerado em 2026-04-08 &nbsp;|&nbsp; Script: wrangling.py &nbsp;|&nbsp; Input: bank-full.csv</p>
+</header>
+
+<div class="container">
+
+  <section>
+    <h2>1. Shape — Antes e Depois</h2>
+    <div class="grid-2">
+      <div class="metric">
+        <div class="val">45,211 &times; 17</div>
+        <div class="lbl">Shape original (linhas x colunas)</div>
+      </div>
+      <div class="metric">
+        <div class="val">45,195 &times; 42</div>
+        <div class="lbl">Shape final (linhas x colunas)</div>
+      </div>
+    </div>
+    <br>
+    <table><thead><tr><th>Momento</th><th>Linhas</th><th>Colunas</th></tr></thead><tbody><tr><td>Antes</td><td>45211</td><td>17</td></tr><tr><td>Depois</td><td>45195</td><td>42</td></tr></tbody></table>
+    <p style="margin-top:10px;font-size:12px;color:#636e72;">
+      Redução de 16 linhas:
+      16 duplicatas induzidas pela remoção de duration.
+      Expansão de colunas: one-hot encoding de job, marital, contact, month
+      + 2 features derivadas − 4 colunas originais removidas.
+    </p>
+  </section>
+
+  <section>
+    <h2>2. Transformações Aplicadas por Coluna</h2>
+    <table><thead><tr><th>Coluna</th><th>Transformação</th><th>Motivo</th></tr></thead><tbody><tr><td>duration</td><td>Remoção</td><td>Data leakage — duração só é conhecida após o contato (decisão A)</td></tr><tr><td>pdays</td><td>Derivada: contacted_before (0/1) + remoção</td><td>87,8% sentinela -1; semântica de ausência, não valor numérico (decisão B)</td></tr><tr><td>poutcome</td><td>Derivada: previous_outcome_success (0/1) + remoção</td><td>81,7% unknown; sinal extraído via flag binária (decisão B)</td></tr><tr><td>(todas)</td><td>16 linhas duplicadas removidas (keep='first')</td><td>Induzidas pela remoção de duration — registros idênticos exceto duração</td></tr><tr><td>y</td><td>Encoding: yes=1, no=0</td><td>Target binário para classificação</td></tr><tr><td>default / housing / loan</td><td>Encoding binário: yes=1, no=0</td><td>Variáveis dicotômicas — sem ordenação implícita</td></tr><tr><td>education</td><td>Encoding ordinal: unknown=0, primary=1, secondary=2, tertiary=3</td><td>Ordinalidade natural de escolaridade; unknown=0 preserva o efeito do missing</td></tr><tr><td>job / marital / contact / month</td><td>One-hot encoding (drop_first=False)</td><td>Nominais sem ordenação; unknown mantido como categoria (decisão C)</td></tr><tr><td>age / balance / campaign / previous / day</td><td>Nenhuma — valores originais preservados</td><td>Scaling e winsorização MOVIDOS para o sklearn.Pipeline de modelagem (decisão F — ADR-0002)</td></tr></tbody></table>
+    <div class="info">
+      <strong>Nota:</strong> Variáveis numéricas contínuas
+      (<code>age</code>, <code>balance</code>, <code>campaign</code>,
+      <code>previous</code>, <code>day</code>) <strong>não são escaladas neste
+      script</strong>. Scaling e winsorização são aplicados dentro do
+      <code>sklearn.Pipeline</code> de modelagem para evitar data leakage
+      (decisão F — ADR-0002).
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Registro de Decisões de Design</h2>
+    <p style="margin-bottom:14px;font-size:13px;color:#636e72;">
+      Cada decisão não trivial tomada durante o wrangling é registrada abaixo
+      com a opção escolhida e a justificativa. Decisões arquiteturais relevantes
+      também são formalizadas em ADRs em <code>arc/decisions/</code>.
+    </p>
+    <ul class="checklist">
+      <li><span class="decision-badge ">Decisão A</span>duration removida — data leakage (duração só é conhecida após o contato)</li><li><span class="decision-badge ">Decisão B</span>contacted_before e previous_outcome_success criadas; pdays e poutcome removidas</li><li><span class="decision-badge ">Decisão C</span>contact unknown e job unknown mantidos como categoria — não imputados; drop_first=False</li><li><span class="decision-badge ">Decisão D</span>balance negativo preservado — representa cheque especial, dado válido de negócio</li><li><span class="decision-badge ">Decisão E</span>SMOTE não aplicado — balanceamento via class_weight='balanced' no classificador</li><li><span class="decision-badge decision-f">Decisão F</span>Scaling (RobustScaler) e winsorização MOVIDOS para o sklearn.Pipeline de modelagem — elimina leakage do test set nos parâmetros do scaler (ADR-0002)</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>4. Distribuição do Target (y)</h2>
+    <table><thead><tr><th>Classe</th><th>N antes (texto)</th><th>% antes</th><th>N depois (int)</th><th>% depois</th></tr></thead><tbody><tr><td>Nao subscreveu (y=0)</td><td>39,922</td><td>88.3%</td><td>39,906</td><td>88.3%</td></tr><tr><td>Subscreveu (y=1)</td><td>5,289</td><td>11.7%</td><td>5,289</td><td>11.7%</td></tr></tbody></table>
+    <p style="margin-top:10px;font-size:12px;color:#636e72;">
+      Desbalanceamento preservado intencionalmente (decisão E).
+      Tratamento via <code>class_weight='balanced'</code> no classificador.
+    </p>
+  </section>
+
+  <section>
+    <h2>5. Validação Pós-Transformação</h2>
+    <div class="ok">Nenhum alerta — todas as validações passaram.</div>
+  </section>
+
+  <section>
+    <h2>6. Pontos em Aberto para Revisão</h2>
+    <ul><li>Scaling e winsorização: aplicar dentro do sklearn.Pipeline de modelagem usando RobustScaler + winsorização fit apenas no treino — nunca no dataset inteiro.</li><li>day não foi escalado nem no wrangling nem definido para o pipeline ainda — decidir se será tratado como numérico contínuo (escalar) ou cíclico (sin/cos) na modelagem.</li><li>16 linhas removidas por duplicatas induzidas pela exclusão de duration: keep='first' preserva o primeiro contato. Se contexto de negócio sugerir keep='last', ajustar.</li><li>drop_first=False no one-hot: multicolinearidade tratada via regularização — garantir que o pipeline de modelagem use C adequado na Logistic Regression.</li><li>education com 4,1% unknown codificado como 0: revisar impacto no modelo se o coeficiente de education for relevante.</li><li>Balanceamento (88,3% / 11,7%): tratado via class_weight='balanced' — monitorar recall da classe positiva na avaliação.</li></ul>
+  </section>
+
+  <section>
+    <h2>7. Amostra — Primeiras 10 Linhas do Dataset Transformado</h2>
+    <div class="sample-wrap">
+      <table><thead><tr><th>age</th><th>education</th><th>default</th><th>balance</th><th>housing</th><th>loan</th><th>day</th><th>campaign</th><th>previous</th><th>y</th><th>contacted_before</th><th>previous_outcome_success</th><th>job_admin.</th><th>job_blue-collar</th><th>job_entrepreneur</th><th>job_housemaid</th><th>job_management</th><th>job_retired</th><th>job_self-employed</th><th>job_services</th><th>job_student</th><th>job_technician</th><th>job_unemployed</th><th>job_unknown</th><th>marital_divorced</th><th>marital_married</th><th>marital_single</th><th>contact_cellular</th><th>contact_telephone</th><th>contact_unknown</th><th>month_apr</th><th>month_aug</th><th>month_dec</th><th>month_feb</th><th>month_jan</th><th>month_jul</th><th>month_jun</th><th>month_mar</th><th>month_may</th><th>month_nov</th><th>month_oct</th><th>month_sep</th></tr></thead><tbody><tr><td>58</td><td>3</td><td>0</td><td>2143</td><td>1</td><td>0</td><td>5</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>44</td><td>2</td><td>0</td><td>29</td><td>1</td><td>0</td><td>5</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>33</td><td>2</td><td>0</td><td>2</td><td>1</td><td>1</td><td>5</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>47</td><td>0</td><td>0</td><td>1506</td><td>1</td><td>0</td><td>5</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>33</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>5</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>35</td><td>3</td><td>0</td><td>231</td><td>1</td><td>0</td><td>5</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>28</td><td>3</td><td>0</td><td>447</td><td>1</td><td>1</td><td>5</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>42</td><td>3</td><td>1</td><td>2</td><td>1</td><td>0</td><td>5</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>58</td><td>1</td><td>0</td><td>121</td><td>1</td><td>0</td><td>5</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><td>43</td><td>2</td><td>0</td><td>593</td><td>1</td><td>0</td><td>5</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td></tr></tbody></table>
+    </div>
+  </section>
+
+</div>
+
+<footer>wrangling.py &mdash; Bank Marketing Wrangling Pipeline &mdash; 2026-04-08</footer>
+</body>
+</html>

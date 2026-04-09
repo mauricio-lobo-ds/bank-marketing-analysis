@@ -1,0 +1,39 @@
+# Secrets e variáveis de ambiente
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dados
+data/
+!data/.gitkeep
+
+# Modelos treinados
+models/
+!models/.gitkeep
+
+# Cache de testes
+.pytest_cache/

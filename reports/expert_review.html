@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parecer Expert — DS Reviewer · Bank Marketing</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #2d3436; font-size: 14px; line-height: 1.7; }
+
+    /* ── HEADER ──────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #1a2a3a 0%, #2c3e50 100%);
+      color: #fff; padding: 36px 40px 28px;
+      border-bottom: 4px solid #e74c3c;
+    }
+    header .badge-reviewer {
+      font-size: 11px; text-transform: uppercase; letter-spacing: .12em;
+      background: rgba(231,76,60,.3); border: 1px solid rgba(231,76,60,.5);
+      padding: 4px 12px; border-radius: 20px; display: inline-block; margin-bottom: 14px;
+      color: #ff8a80;
+    }
+    header h1 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
+    header p  { color: rgba(255,255,255,.65); font-size: 13px; }
+
+    /* ── LAYOUT ──────────────────────────────────────────────── */
+    .page { max-width: 960px; margin: 0 auto; padding: 36px 24px 80px; }
+
+    /* ── VERDICT CARD ────────────────────────────────────────── */
+    .verdict {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,.10);
+      padding: 32px 36px;
+      margin-bottom: 36px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .score-circle {
+      width: 120px; height: 120px; border-radius: 50%;
+      background: conic-gradient(#27ae60 0% 85%, #e0e0e0 85% 100%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 6px #fff, 0 0 0 8px #27ae60;
+      flex-shrink: 0;
+    }
+    .score-inner {
+      width: 90px; height: 90px; border-radius: 50%;
+      background: #fff; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .score-val  { font-size: 30px; font-weight: 800; color: #27ae60; line-height: 1; }
+    .score-max  { font-size: 12px; color: #b2bec3; }
+    .verdict-text h2 { font-size: 20px; font-weight: 700; color: #2c3e50; margin-bottom: 8px; }
+    .verdict-text .stamp {
+      display: inline-block; padding: 5px 16px; border-radius: 6px;
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+      margin-bottom: 12px;
+    }
+    .stamp-ok     { background: #d5f5e3; color: #1e8449; border: 1px solid #a9dfbf; }
+    .stamp-warn   { background: #fef9e7; color: #b7950b; border: 1px solid #f9e79f; }
+    .stamp-bad    { background: #fdedec; color: #922b21; border: 1px solid #f5b7b1; }
+    .verdict-text p { font-size: 14px; color: #636e72; line-height: 1.7; }
+
+    /* ── SCORE TABLE ─────────────────────────────────────────── */
+    .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 6px rgba(0,0,0,.07);
+            padding: 24px 28px; margin-bottom: 24px; }
+    .card h2 { font-size: 14px; font-weight: 700; text-transform: uppercase;
+               letter-spacing: .08em; color: #2c3e50; border-bottom: 2px solid #eee;
+               padding-bottom: 10px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+    .card h2 .icon { font-size: 16px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th { padding: 10px 14px; text-align: left; font-weight: 600; font-size: 12px;
+         text-transform: uppercase; letter-spacing: .05em; color: #636e72;
+         border-bottom: 2px solid #eee; }
+    td { padding: 10px 14px; border-bottom: 1px solid #f0f2f5; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    /* bar */
+    .score-bar-wrap { display: flex; align-items: center; gap: 10px; min-width: 160px; }
+    .score-bar-bg { flex: 1; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+    .score-bar-fill { height: 100%; border-radius: 4px; transition: width .4s; }
+    .fill-hi  { background: #27ae60; }
+    .fill-mid { background: #f39c12; }
+    .fill-lo  { background: #e74c3c; }
+    .score-num { font-weight: 700; font-size: 15px; min-width: 28px; text-align: right; }
+    .score-num.hi  { color: #27ae60; }
+    .score-num.mid { color: #f39c12; }
+    .score-num.lo  { color: #e74c3c; }
+    .weight-badge { background: #f0f2f5; color: #636e72; border-radius: 4px;
+                    padding: 2px 8px; font-size: 11px; font-weight: 600; }
+    .contrib { font-size: 13px; font-weight: 600; color: #2c3e50; }
+    .row-total td { background: #f8f9fb; font-weight: 700; border-top: 2px solid #dee2e6; }
+
+    /* ── FINDINGS ────────────────────────────────────────────── */
+    .finding {
+      border-radius: 10px; padding: 16px 20px; margin-bottom: 14px;
+      border-left: 4px solid;
+    }
+    .finding-ok      { background: #f0fff4; border-color: #27ae60; }
+    .finding-warn    { background: #fffbea; border-color: #f1c40f; }
+    .finding-problem { background: #fff0f0; border-color: #e74c3c; }
+
+    .finding-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: .08em; margin-bottom: 6px;
+    }
+    .finding-ok .finding-label      { color: #1e8449; }
+    .finding-warn .finding-label    { color: #9a7d0a; }
+    .finding-problem .finding-label { color: #922b21; }
+
+    .finding p    { font-size: 13.5px; color: #2d3436; margin-bottom: 4px; }
+    .finding code { background: #f0f4f8; padding: 1px 5px; border-radius: 3px;
+                    font-size: 12px; color: #c0392b; font-family: 'Cascadia Code', monospace; }
+    .finding .ref { font-size: 12px; color: #636e72; margin-top: 6px;
+                    font-style: italic; }
+
+    /* ── QUESTIONS ───────────────────────────────────────────── */
+    .qa { border: 1px solid #e0e4ea; border-radius: 10px; overflow: hidden; margin-bottom: 14px; }
+    .qa-q { background: #f8f9fb; padding: 12px 18px; font-weight: 700; font-size: 13.5px;
+            border-bottom: 1px solid #e0e4ea; color: #2c3e50; }
+    .qa-a { padding: 14px 18px; font-size: 13.5px; color: #2d3436; line-height: 1.75; }
+    .qa-a strong { color: #2c3e50; }
+
+    /* ── PRIORITY LIST ───────────────────────────────────────── */
+    .priority-item {
+      display: flex; gap: 14px; align-items: flex-start;
+      padding: 12px 0; border-bottom: 1px solid #f0f2f5;
+    }
+    .priority-item:last-child { border-bottom: none; }
+    .prio-num { background: #2c3e50; color: #fff; border-radius: 50%;
+                width: 26px; height: 26px; display: flex; align-items: center; justify-content: center;
+                font-size: 12px; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .prio-body p   { font-size: 13.5px; margin-bottom: 2px; }
+    .prio-body .impact { font-size: 12px; color: #636e72; }
+
+    /* ── ALERT ───────────────────────────────────────────────── */
+    .alert-none { background: #f0fff4; border-radius: 8px; padding: 14px 18px;
+                  color: #1e8449; font-size: 13.5px; font-weight: 600; }
+
+    code { background: #f0f4f8; padding: 1px 5px; border-radius: 3px;
+           font-size: 12px; color: #c0392b; font-family: 'Cascadia Code', monospace; }
+
+    footer { text-align: center; font-size: 12px; color: #b2bec3; padding: 28px; }
+
+    @media (max-width: 680px) {
+      .verdict { grid-template-columns: 1fr; }
+      .score-circle { margin: 0 auto; }
+    }
+  </style>
+</head>
+<body>
+<style id="sitenav-style">
+  #sitenav { background: #1a2a3a; padding: 0 32px; position: sticky; top: 0;
+             z-index: 9999; border-bottom: 2px solid #0d1b26;
+             font-family: 'Segoe UI', Arial, sans-serif; }
+  #sitenav a { display: inline-block; color: #8fa8c0; text-decoration: none;
+               padding: 11px 16px; font-size: 13px; font-weight: 500;
+               border-bottom: 3px solid transparent; box-sizing: border-box;
+               transition: color .15s, background .15s; }
+  #sitenav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+  #sitenav a.nav-active { color: #fff; border-bottom-color: #3498db; }
+</style>
+<nav id="sitenav">
+  <a href="index.html">Pipeline</a>
+  <a href="eda_bank_full.html">EDA</a>
+  <a href="wrangling_bank_full.html">Wrangling</a>
+  <a href="modeling_bank_full.html">Modelagem</a>
+  <a href="calibration_bank_full.html">Calibracao</a>
+  <a href="final_report.html">Relatorio Final</a>
+  <a href="expert_review.html">Parecer Expert</a>
+  <a href="gestor_report.html">Visao do Gestor</a>
+  <a href="dummies_guide.html">Guia For Dummies</a>
+</nav>
+<script>
+  (function(){
+    var page = location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sitenav a').forEach(function(a){
+      if (a.getAttribute('href') === page) a.classList.add('nav-active');
+    });
+  })();
+</script>
+
+<header>
+  <div class="badge-reviewer">DS Expert Reviewer · Parecer Técnico Independente</div>
+  <h1>Revisão do Pipeline Bank Marketing</h1>
+  <p>Revisão completa de EDA → Wrangling → Modelagem → Calibração &nbsp;·&nbsp; 2026-04-08 &nbsp;·&nbsp; Revisor: ds-expert-reviewer agent</p>
+</header>
+
+<div class="page">
+
+  <!-- ═══ VEREDICTO CONSOLIDADO ═══ -->
+  <div class="verdict">
+    <div class="score-circle">
+      <div class="score-inner">
+        <div class="score-val">8.5</div>
+        <div class="score-max">/ 10</div>
+      </div>
+    </div>
+    <div class="verdict-text">
+      <div class="stamp stamp-ok">Confiável com ressalvas</div>
+      <h2>A análise é metodologicamente sólida e pode ser confiada</h2>
+      <p>
+        O pipeline demonstra maturidade técnica acima da média para um projeto de ciência de dados:
+        nenhum data leakage detectado, decisões arquiteturais documentadas em ADRs, testes automatizados
+        cobrindo os pontos críticos e calibração de threshold conduzida com metodologia OOF correta.
+        As ressalvas são reais mas não invalidam os resultados — dizem respeito a otimizações
+        (tuning de hiperparâmetros, calibração de probabilidades) e lacunas de produção
+        (validação de input, monitoramento de drift).
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══ TABELA DE SCORES ═══ -->
+  <div class="card">
+    <h2><span class="icon">📊</span> Notas por Dimensão</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Dimensão</th>
+          <th>Nota</th>
+          <th style="min-width:180px">Barra</th>
+          <th>Peso</th>
+          <th>Contribuição</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>D1 — EDA e integridade dos dados</strong></td>
+          <td><span class="score-num hi">8.5</span></td>
+          <td>
+            <div class="score-bar-wrap">
+              <div class="score-bar-bg"><div class="score-bar-fill fill-hi" style="width:85%"></div></div>
+            </div>
+          </td>
+          <td><span class="weight-badge">15%</span></td>
+          <td class="contrib">1.28</td>
+        </tr>
+        <tr>
+          <td><strong>D2 — Data Leakage</strong></td>
+          <td><span class="score-num hi">9.5</span></td>
+          <td>
+            <div class="score-bar-wrap">
+              <div class="score-bar-bg"><div class="score-bar-fill fill-hi" style="width:95%"></div></div>
+            </div>
+          </td>
+          <td><span class="weight-badge">25%</span></td>
+          <td class="contrib">2.38</td>
+        </tr>
+        <tr>
+          <td><strong>D3 — Rigor metodológico</strong></td>
+          <td><span class="score-num mid">7.5</span></td>
+          <td>
+            <div class="score-bar-wrap">
+              <div class="score-bar-bg"><div class="score-bar-fill fill-mid" style="width:75%"></div></div>
+            </div>
+          </td>
+          <td><span class="weight-badge">20%</span></td>
+          <td class="contrib">1.50</td>
+        </tr>
+        <tr>
+          <td><strong>D4 — Qualidade da avaliação</strong></td>
+          <td><span class="score-num hi">8.5</span></td>
+          <td>
+            <div class="score-bar-wrap">
+              <div class="score-bar-bg"><div class="score-bar-fill fill-hi" style="width:85%"></div></div>
+            </div>
+          </td>
+          <td><span class="weight-badge">20%</span></td>
+          <td class="contrib">1.70</td>
+        </tr>
+        <tr>
+          <td><strong>D5 — Calibração e threshold</strong></td>
+          <td><span class="score-num hi">9.5</span></td>
+          <td>
+            <div class="score-bar-wrap">
+              <div class="score-bar-bg"><div class="score-bar-fill fill-hi" style="width:95%"></div></div>
+            </div>
+          </td>
+          <td><span class="weight-badge">10%</span></td>
+          <td class="contrib">0.95</td>
+        </tr>
+        <tr>
+          <td><strong>D6 — Reprodutibilidade e engenharia</strong></td>
+          <td><span class="score-num hi">8.5</span></td>
+          <td>
+            <div class="score-bar-wrap">
+              <div class="score-bar-bg"><div class="score-bar-fill fill-hi" style="width:85%"></div></div>
+            </div>
+          </td>
+          <td><span class="weight-badge">5%</span></td>
+          <td class="contrib">0.43</td>
+        </tr>
+        <tr>
+          <td><strong>D7 — Confiabilidade para produção</strong></td>
+          <td><span class="score-num mid">6.0</span></td>
+          <td>
+            <div class="score-bar-wrap">
+              <div class="score-bar-bg"><div class="score-bar-fill fill-mid" style="width:60%"></div></div>
+            </div>
+          </td>
+          <td><span class="weight-badge">5%</span></td>
+          <td class="contrib">0.30</td>
+        </tr>
+        <tr class="row-total">
+          <td>NOTA FINAL</td>
+          <td><span class="score-num hi" style="font-size:18px;">8.5</span></td>
+          <td></td>
+          <td>100%</td>
+          <td class="contrib" style="font-size:16px;">8.54</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══ O QUE ESTÁ BEM FEITO ═══ -->
+  <div class="card">
+    <h2><span class="icon">✅</span> O que está bem feito</h2>
+
+    <div class="finding finding-ok">
+      <div class="finding-label">D2 · Data Leakage — Tratamento exemplar em 3 camadas</div>
+      <p><strong>Camada 1 — Feature leakage:</strong> <code>duration</code> removida com justificativa explícita (<code>wrangling.py:55-60</code>), referenciada como decisão A no relatório HTML e no comentário do código.</p>
+      <p><strong>Camada 2 — Preprocessing leakage:</strong> <code>Winsorizer</code> e <code>RobustScaler</code> encapsulados dentro do <code>sklearn.Pipeline</code> — <code>fit()</code> ocorre exclusivamente em <code>X_train</code>. Formalizado no ADR-0002 com comparação de 3 opções e justificativa técnica.</p>
+      <p><strong>Camada 3 — Evaluation leakage:</strong> threshold calibrado via <code>cross_val_predict</code> OOF no treino (<code>calibration.py:76-84</code>). Test set tocado apenas na avaliação final.</p>
+      <div class="ref">Evidência: wrangling.py:55, modeling.py:86-93, calibration.py:76-84, ADR-0002</div>
+    </div>
+
+    <div class="finding finding-ok">
+      <div class="finding-label">D1 · Missing implícito e valor sentinela identificados e tratados</div>
+      <p><code>poutcome="unknown"</code> (81.7%) tratado como missing implícito; <code>pdays=-1</code> (87.8%) tratado como valor sentinela. Ambos transformados em features binárias significativas (<code>contacted_before</code>, <code>previous_outcome_success</code>) ao invés de serem codificados literalmente.</p>
+      <div class="ref">Evidência: wrangling.py:66-76, decisões B no relatório HTML</div>
+    </div>
+
+    <div class="finding finding-ok">
+      <div class="finding-label">D5 · Calibração de threshold com metodologia OOF correta</div>
+      <p>Dois thresholds calculados (max-F1 = 0.1689; recall≥50% = 0.1983) com decisão de negócio explícita e documentada (decisão N). A seleção do threshold foi feita nos dados OOF do treino; o test set foi usado apenas para validação final — sem contaminar a escolha do threshold.</p>
+      <div class="ref">Evidência: calibration.py:90-117, decisões L, M, N no relatório de calibração</div>
+    </div>
+
+    <div class="finding finding-ok">
+      <div class="finding-label">D6 · Serialização robusta e testes cobrindo pontos críticos</div>
+      <p><code>Winsorizer</code> definido em <code>preprocessors.py</code> (módulo separado) evita o bug clássico de <code>__main__.Winsorizer</code> não deserializável pelo joblib. Testes em <code>test_modeling.py</code> cobrem: integridade do Pipeline, inferência com valores extremos, performance mínima e serialização — todos 84/84 passando.</p>
+      <div class="ref">Evidência: preprocessors.py:1-8, test_modeling.py:131-138</div>
+    </div>
+
+    <div class="finding finding-ok">
+      <div class="finding-label">D3 · Seleção de modelo baseada em dados, não em preferência a priori</div>
+      <p>3 famílias comparadas (linear, ensemble paralelo, boosting) via StratifiedKFold 5-fold. Resultados de CV persistidos em <code>cv_results.json</code>. GBM venceu com ROC-AUC CV = 0.7955. A desvantagem do GBM (sem <code>class_weight</code>) foi documentada no ADR-0003 como ponto de atenção — não ignorada.</p>
+      <div class="ref">Evidência: ADR-0003, modeling.py:99-119, models/cv_results.json</div>
+    </div>
+
+    <div class="finding finding-ok">
+      <div class="finding-label">D4 · Test set preservado e métricas honestas</div>
+      <p>ROC-AUC = 0.80 no test set. Acurácia não foi usada como métrica principal (correto dado 88/12 de desbalanceamento). CV reporta média E desvio padrão (<code>roc_auc_std</code>), permitindo avaliar estabilidade. Matriz de confusão presente no relatório.</p>
+      <div class="ref">Evidência: modeling.py:148-156, modeling_bank_full.html</div>
+    </div>
+  </div>
+
+  <!-- ═══ PONTOS DE ATENÇÃO ═══ -->
+  <div class="card">
+    <h2><span class="icon">⚠️</span> Pontos de Atenção</h2>
+
+    <p style="font-size:13px;color:#636e72;margin-bottom:18px;">
+      Nenhum item crítico identificado. Os pontos abaixo reduzem o potencial do modelo ou deixam lacunas para produção, mas não invalidam os resultados.
+    </p>
+
+    <div class="finding finding-warn">
+      <div class="finding-label">Moderado · D3 — Sem hyperparameter tuning</div>
+      <p>O GradientBoosting usa <code>n_estimators=200, learning_rate=0.05, max_depth=4, subsample=0.8</code> — configuração razoável mas não otimizada. Não há evidência de busca por hiperparâmetros (GridSearch, RandomSearch, Optuna). O modelo pode estar deixando 3–8 pontos de ROC-AUC na mesa.</p>
+      <p>O próprio código documenta isso como ponto em aberto (<code>modeling.py:425-427</code>), o que é correto — mas para uso em produção real, o tuning deve ser conduzido.</p>
+      <div class="ref">Evidência: modeling.py:115-119, reports/modeling_bank_full.html (seção "Pontos em Aberto")</div>
+    </div>
+
+    <div class="finding finding-warn">
+      <div class="finding-label">Moderado · D3 — Comparação GBM vs LR/RF potencialmente desfavorável ao GBM</div>
+      <p><code>LogisticRegression</code> e <code>RandomForest</code> usam <code>class_weight='balanced'</code>; o <code>GradientBoostingClassifier</code> não tem suporte nativo a esse parâmetro. O GBM venceu mesmo assim (ROC-AUC 0.7955 vs RF 0.7930), mas a comparação não é totalmente justa — o GBM com <code>sample_weight</code> customizado poderia ter recall intrinsecamente maior sem calibração de threshold.</p>
+      <div class="ref">Evidência: ADR-0003 (reconhece o problema), modeling.py:105</div>
+    </div>
+
+    <div class="finding finding-warn">
+      <div class="finding-label">Moderado · D5 — Threshold ajustado, probabilidades não calibradas</div>
+      <p>A calibração feita é de <em>threshold</em> (ponto de corte), não de <em>probabilidade</em>. As probabilidades do GBM podem estar mal calibradas (curva de confiabilidade distorcida), o que afeta a interpretabilidade do score. Para uso da probabilidade bruta em sistemas de scoring ou campanhas com budget, considerar calibração via Platt Scaling ou Isotonic Regression.</p>
+      <div class="ref">Evidência: calibration.py não usa CalibratedClassifierCV</div>
+    </div>
+
+    <div class="finding finding-warn">
+      <div class="finding-label">Moderado · D7 — Sem validação de input para inferência em produção</div>
+      <p>O código de produção sugerido (<code>calibration.py:337-344</code>) assume que <code>X_new</code> já está no formato correto (sem <code>duration</code>, com <code>contacted_before</code>, encoding aplicado). Não há validação de schema nem tratamento de erro para inputs malformados. Em produção, um DataFrame com colunas inesperadas ou tipos errados causaria falha silenciosa ou erro interno.</p>
+      <div class="ref">Evidência: calibration.py:337-344 (trecho "Como usar em produção")</div>
+    </div>
+
+    <div class="finding finding-warn">
+      <div class="finding-label">Menor · D6 — Ausência de requirements.txt com versões fixadas</div>
+      <p>Não foi encontrado <code>requirements.txt</code> com versões pinadas. O <code>Winsorizer</code> é robusto à versão do sklearn (implementação própria), mas <code>GradientBoostingClassifier</code>, <code>StratifiedKFold</code> e a API do <code>ColumnTransformer</code> têm variações entre versões. Sem versões fixadas, reprodução em ambiente diferente pode gerar modelos ligeiramente diferentes.</p>
+      <div class="ref">Evidência: ausência de requirements.txt no projeto</div>
+    </div>
+
+    <div class="finding finding-warn">
+      <div class="finding-label">Menor · D7 — Data drift não endereçado</div>
+      <p>O modelo foi treinado em dados de uma campanha histórica portuguesa. Não há documentação sobre janela temporal dos dados nem estratégia de monitoramento de drift das features mais importantes (<code>poutcome_success</code>, <code>balance</code>, <code>job_*</code>). Para uso contínuo em produção, a ausência de um plano de monitoramento é uma lacuna.</p>
+      <div class="ref">Evidência: ausência de pipeline de monitoramento; não discutido em ADRs</div>
+    </div>
+
+    <div class="finding finding-warn">
+      <div class="finding-label">Menor · D1 — day tratado como numérico contínuo (decisão J)</div>
+      <p><code>day</code> (dia do mês, 1–31) foi escalado como numérico contínuo. O próprio código reconhece (<code>modeling.py:428</code>) que encoding cíclico (sin/cos) pode ser mais adequado para capturar a periodicidade semanal/mensal. A importância de <code>day</code> nas features do GBM deve ser monitorada — se for relevante, o encoding cíclico deve ser avaliado.</p>
+      <div class="ref">Evidência: modeling.py:254 (decisão J), ADR-0003 (mencionado como futura melhoria)</div>
+    </div>
+  </div>
+
+  <!-- ═══ ACHADOS CRÍTICOS ═══ -->
+  <div class="card">
+    <h2><span class="icon">🔴</span> Achados Críticos</h2>
+    <div class="alert-none">
+      Nenhum achado crítico identificado. Não há data leakage de feature, o test set não foi contaminado na seleção do modelo ou na calibração do threshold, e os resultados reportados refletem performance honesta em dados não vistos.
+    </div>
+  </div>
+
+  <!-- ═══ PERGUNTAS-CHAVE ═══ -->
+  <div class="card">
+    <h2><span class="icon">💬</span> Respostas às Perguntas-Chave</h2>
+
+    <div class="qa">
+      <div class="qa-q">Os resultados podem ser confiados?</div>
+      <div class="qa-a">
+        <strong>Sim, com consciência das limitações.</strong> A metodologia é correta: sem leakage detectado, split estratificado, validação cruzada, threshold calibrado via OOF. O ROC-AUC de 0.80 no test set é um número honesto — o test set não foi usado para nenhuma decisão de modelagem antes da avaliação final. O ganho operacional (recall 23% → 51%) é real, calculado no mesmo test set virgem.
+        <br><br>
+        A ressalva principal: os resultados refletem o modelo <em>sem tuning</em>. Um GBM otimizado com RandomizedSearchCV provavelmente entregaria 0.82–0.84 de AUC e recall ainda maior — os números atuais são conservadores, não inflados.
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">O modelo pode ir para produção?</div>
+      <div class="qa-a">
+        <strong>Pode ir como MVP, com duas condicionantes antes de escalar:</strong>
+        <br><br>
+        <strong>1. Obrigatório antes do deploy:</strong> adicionar validação de schema no ponto de inferência — verificar que <code>X_new</code> não contém <code>duration</code>, <code>pdays</code>, <code>poutcome</code>, e que as colunas esperadas pelo Pipeline estão presentes. Sem isso, qualquer erro de pré-processamento pelo caller do modelo resultará em falha silenciosa.
+        <br><br>
+        <strong>2. Recomendado no primeiro ciclo de produção:</strong> implementar logging das probabilidades por cliente e comparar a distribuição real vs. a distribuição do treino após 30 dias. Se a distribuição de <code>balance</code> ou <code>poutcome_success</code> derivar significativamente, o modelo precisará ser retreinado.
+        <br><br>
+        O artefato técnico está pronto: <code>best_model.joblib</code> embute preprocessing + classifier num único objeto deployável.
+      </div>
+    </div>
+
+    <div class="qa">
+      <div class="qa-q">Se fosse apresentar para um comitê técnico, o que ajustaria primeiro?</div>
+      <div class="qa-a">
+        <div class="priority-item">
+          <div class="prio-num">1</div>
+          <div class="prio-body">
+            <p><strong>Hyperparameter tuning do GBM com RandomizedSearchCV</strong></p>
+            <p class="impact">Impacto esperado: +2–5 pontos de AUC, recall calibrado possivelmente acima de 0.55. Custo: ~30min de computação. Não envolve risco arquitetural.</p>
+          </div>
+        </div>
+        <div class="priority-item">
+          <div class="prio-num">2</div>
+          <div class="prio-body">
+            <p><strong>Validação de schema no ponto de inferência</strong></p>
+            <p class="impact">Impacto: torna o modelo robusto a erros de integração. Sem isso, o modelo vai para produção frágil. Custo: 1–2h de implementação.</p>
+          </div>
+        </div>
+        <div class="priority-item">
+          <div class="prio-num">3</div>
+          <div class="prio-body">
+            <p><strong>Calibração de probabilidades com CalibratedClassifierCV</strong></p>
+            <p class="impact">Torna o score probabilístico interpretável (ex: "45% de chance" significa de fato ~45% de conversão). Necessário se o score for usado além da decisão binária.</p>
+          </div>
+        </div>
+        <div class="priority-item">
+          <div class="prio-num">4</div>
+          <div class="prio-body">
+            <p><strong>Recomparar GBM com sample_weight balanceado</strong></p>
+            <p class="impact">Garante que a vitória do GBM foi por mérito técnico, não por comparação injusta com LR/RF que usaram class_weight. Finaliza a discussão do ADR-0003.</p>
+          </div>
+        </div>
+        <div class="priority-item">
+          <div class="prio-num">5</div>
+          <div class="prio-body">
+            <p><strong>Fixar dependências em requirements.txt</strong></p>
+            <p class="impact">Custo mínimo (10 minutos), impacto direto na reprodutibilidade em outros ambientes e em CI/CD.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ O QUE NÃO FOI POSSÍVEL VERIFICAR ═══ -->
+  <div class="card">
+    <h2><span class="icon">🔍</span> O que não foi possível verificar</h2>
+    <ul style="padding-left:20px;font-size:13.5px;line-height:2.0;">
+      <li><strong>Curva de aprendizado</strong> — não há análise de learning curve para determinar se mais dados melhorariam o modelo ou se há overfitting residual.</li>
+      <li><strong>Calibração de probabilidades</strong> — não foi avaliada a curva de confiabilidade (reliability curve / calibration plot) do GBM. Não é possível afirmar se as probabilidades são bem calibradas sem esse artefato.</li>
+      <li><strong>Dados de produção</strong> — a avaliação de drift e representatividade do dataset de treino em relação à distribuição atual dos clientes não pode ser feita sem acesso a dados recentes.</li>
+      <li><strong>Performance do EDA original</strong> — o script <code>eda_bank_full.py</code> existe mas o relatório gerado por ydata-profiling não foi inspecionado em detalhes de distribuição de todas as variáveis.</li>
+      <li><strong>Latência de inferência</strong> — não foi medido o tempo de predição por amostra. Para campanhas de alto volume, o overhead do Pipeline sklearn pode ser relevante.</li>
+    </ul>
+  </div>
+
+</div><!-- /page -->
+
+<footer>Gerado por Claude Code · ds-expert-reviewer agent · Bank Marketing Analysis Pipeline · 2026-04-08</footer>
+
+</body>
+</html>

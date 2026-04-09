@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bank Marketing — Pipeline de Análise</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f6fa; color: #2d3436; font-size: 14px; }
+
+    header { background: #2c3e50; color: #fff; padding: 28px 40px; }
+    header h1 { font-size: 22px; font-weight: 600; }
+    header p  { margin-top: 6px; color: #b2bec3; font-size: 13px; }
+
+    .page { max-width: 860px; margin: 0 auto; padding: 32px 24px; }
+
+    /* Destaque relatório final */
+    .final-banner {
+      display: block; background: #1a3a5c; color: #fff; border-radius: 10px;
+      padding: 20px 28px; text-decoration: none; margin-bottom: 32px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.15); transition: background .15s;
+    }
+    .final-banner:hover { background: #244d7a; }
+    .final-banner .fb-label { font-size: 11px; text-transform: uppercase;
+                              letter-spacing: .06em; color: #7fb3d3; margin-bottom: 6px; }
+    .final-banner .fb-title { font-size: 17px; font-weight: 700; }
+    .final-banner .fb-sub   { font-size: 13px; color: #b2bec3; margin-top: 6px; }
+
+    /* Timeline */
+    .timeline { position: relative; padding-left: 40px; }
+    .timeline::before { content: ""; position: absolute; left: 15px; top: 0; bottom: 0;
+                        width: 2px; background: #dfe6e9; }
+
+    .step { position: relative; margin-bottom: 24px; }
+    .step-dot { position: absolute; left: -32px; top: 22px;
+                width: 16px; height: 16px; border-radius: 50%;
+                border: 2px solid #b2bec3; background: #fff; }
+    .step.done    .step-dot { background: #00b894; border-color: #00b894; }
+    .step.pending .step-dot { background: #fff;    border-color: #b2bec3; }
+
+    .card { background: #fff; border-radius: 10px; padding: 20px 24px;
+            box-shadow: 0 1px 4px rgba(0,0,0,.08);
+            display: flex; align-items: flex-start;
+            justify-content: space-between; gap: 16px; }
+    .card-info { flex: 1; }
+    .card-info .label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
+                        letter-spacing: .06em; color: #b2bec3; margin-bottom: 4px; }
+    .step.done .card-info .label { color: #00b894; }
+    .card-info h2 { font-size: 1.05rem; font-weight: 600; }
+
+    .badge { font-size: 0.72rem; font-weight: 700; padding: 4px 10px;
+             border-radius: 20px; white-space: nowrap; align-self: flex-start; }
+    .badge-done    { background: #dfe6e9; color: #2d3436; }
+    .badge-pending { background: #f0f0f0; color: #b2bec3; }
+
+    a.btn { display: inline-block; margin-top: 12px; padding: 7px 16px;
+            background: #0984e3; color: #fff; border-radius: 6px;
+            font-size: 0.82rem; font-weight: 600; text-decoration: none; }
+    a.btn:hover { background: #0773c5; }
+
+    .findings { margin-top: 10px; font-size: 0.82rem; color: #636e72; line-height: 1.65; }
+    .findings ul { padding-left: 16px; margin-top: 4px; }
+    .findings li  { margin-bottom: 3px; }
+
+    .tag-risk { display: inline-block; background: #fff0f0; color: #d63031;
+                border-radius: 4px; padding: 1px 6px; font-size: 0.75rem;
+                font-weight: 600; margin-right: 4px; }
+    code { background: #f0f4f8; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+
+    footer { text-align: center; font-size: 12px; color: #b2bec3; padding: 28px; }
+  </style>
+</head>
+<body>
+<style id="sitenav-style">
+  #sitenav { background: #1a2a3a; padding: 0 32px; position: sticky; top: 0;
+             z-index: 9999; border-bottom: 2px solid #0d1b26;
+             font-family: 'Segoe UI', Arial, sans-serif; }
+  #sitenav a { display: inline-block; color: #8fa8c0; text-decoration: none;
+               padding: 11px 16px; font-size: 13px; font-weight: 500;
+               border-bottom: 3px solid transparent; box-sizing: border-box;
+               transition: color .15s, background .15s; }
+  #sitenav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+  #sitenav a.nav-active { color: #fff; border-bottom-color: #3498db; }
+</style>
+<nav id="sitenav">
+  <a href="index.html">Pipeline</a>
+  <a href="eda_bank_full.html">EDA</a>
+  <a href="wrangling_bank_full.html">Wrangling</a>
+  <a href="modeling_bank_full.html">Modelagem</a>
+  <a href="calibration_bank_full.html">Calibracao</a>
+  <a href="final_report.html">Relatorio Final</a>
+  <a href="expert_review.html">Parecer Expert</a>
+  <a href="gestor_report.html">Visao do Gestor</a>
+  <a href="dummies_guide.html">Guia For Dummies</a>
+</nav>
+<script>
+  (function(){
+    var page = location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sitenav a').forEach(function(a){
+      if (a.getAttribute('href') === page) a.classList.add('nav-active');
+    });
+  })();
+</script>
+
+
+
+
+<header>
+  <h1>Bank Marketing &mdash; Pipeline de Análise</h1>
+  <p>Dataset: bank-full.csv &nbsp;·&nbsp; 45.211 registros &nbsp;·&nbsp; Target: y (subscreveu depósito a prazo?)</p>
+</header>
+
+<div class="page">
+
+  <a class="final-banner" href="gestor_report.html" style="background:linear-gradient(135deg,#1a3a5c 0%,#0d6b9a 100%);margin-bottom:12px;">
+    <div class="fb-label">Para o Gestor</div>
+    <div class="fb-title">&#128202; Visão Executiva — sem detalhes técnicos</div>
+    <div class="fb-sub">Insights de negócio · Recomendações · Impacto esperado · Próximos passos</div>
+  </a>
+
+  <a class="final-banner" href="final_report.html">
+    <div class="fb-label">Resultado final</div>
+    <div class="fb-title">&#128196; Relatório Executivo Final</div>
+    <div class="fb-sub">GradientBoosting · ROC-AUC 0.80 · Threshold 0.1983 · Recall 51% · Eficiência 4× · 84 testes passando</div>
+  </a>
+
+  <div class="timeline">
+
+    <!-- ETAPA 1 — EDA -->
+    <div class="step done">
+      <div class="step-dot"></div>
+      <div class="card">
+        <div class="card-info">
+          <div class="label">Etapa 1 — Concluída</div>
+          <h2>Análise Exploratória de Dados (EDA)</h2>
+          <div class="findings">
+            <ul>
+              <li><span class="tag-risk">LEAKAGE</span> <code>duration</code> deve ser removida do feature set preditivo</li>
+              <li>Desbalanceamento severo: 88,3% <code>no</code> / 11,7% <code>yes</code> (ratio 7,5:1)</li>
+              <li>Missings implícitos: <code>poutcome</code> 81,7% unknown · <code>contact</code> 28,8%</li>
+              <li>Sentinela: <code>pdays = -1</code> em 87,8% dos registros</li>
+              <li>Feature mais preditiva: <code>poutcome = success</code> → 64,7% de adesão</li>
+            </ul>
+          </div>
+          <a class="btn" href="eda_bank_full.html">Abrir relatório</a>
+        </div>
+        <span class="badge badge-done">Concluída</span>
+      </div>
+    </div>
+
+    <!-- ETAPA 2 — WRANGLING -->
+    <div class="step done">
+      <div class="step-dot"></div>
+      <div class="card">
+        <div class="card-info">
+          <div class="label">Etapa 2 — Concluída</div>
+          <h2>Limpeza e Transformação (Wrangling)</h2>
+          <div class="findings">
+            <ul>
+              <li>Shape: 45.211 × 17 → <strong>45.195 × 42</strong> (16 duplicatas removidas, +30 colunas dummies)</li>
+              <li><code>duration</code> removida (data leakage)</li>
+              <li>Criadas <code>contacted_before</code> e <code>previous_outcome_success</code></li>
+              <li>Encoding: ordinal (<code>education</code>), binário (<code>default/housing/loan</code>), one-hot (<code>job/marital/contact/month</code>)</li>
+              <li>Scaling e winsorização movidos para o Pipeline de modelagem (decisão F — ADR-0002)</li>
+              <li>26/26 testes passando</li>
+            </ul>
+          </div>
+          <a class="btn" href="wrangling_bank_full.html">Abrir relatório</a>
+        </div>
+        <span class="badge badge-done">Concluída</span>
+      </div>
+    </div>
+
+    <!-- ETAPA 3 — MODELAGEM -->
+    <div class="step done">
+      <div class="step-dot"></div>
+      <div class="card">
+        <div class="card-info">
+          <div class="label">Etapa 3 — Concluída</div>
+          <h2>Pipeline de Machine Learning</h2>
+          <div class="findings">
+            <ul>
+              <li>3 modelos comparados via StratifiedKFold 5-fold: LogisticRegression, RandomForest, <strong>GradientBoosting</strong></li>
+              <li>Modelo selecionado: <strong>GradientBoosting</strong> (ROC-AUC CV: 0.7955)</li>
+              <li>Test set: ROC-AUC=0.8043 · F1=0.334 · Recall=0.231 · Precision=0.604</li>
+              <li><span class="tag-risk">ATENÇÃO</span> Recall baixo (0.23) com threshold=0.5 — resolvido na etapa 4</li>
+              <li>Winsorizer + RobustScaler dentro do sklearn.Pipeline (sem leakage)</li>
+              <li>84/84 testes passando</li>
+            </ul>
+          </div>
+          <a class="btn" href="modeling_bank_full.html">Abrir relatório</a>
+        </div>
+        <span class="badge badge-done">Concluída</span>
+      </div>
+    </div>
+
+    <!-- ETAPA 4 — CALIBRAÇÃO -->
+    <div class="step done">
+      <div class="step-dot"></div>
+      <div class="card">
+        <div class="card-info">
+          <div class="label">Etapa 4 — Concluída</div>
+          <h2>Calibração de Threshold</h2>
+          <div class="findings">
+            <ul>
+              <li>Threshold padrão (0.50): Recall=0.23 — 77% dos clientes interessados não contactados</li>
+              <li>Threshold max-F1 (0.1689): Recall=0.549 · Precision=0.449 · F1=0.494</li>
+              <li><strong>Threshold recomendado (0.1983): Recall=0.510 · Precision=0.470 · F1=0.489</strong></li>
+              <li>Calibração via OOF no treino — test set intocado até avaliação final</li>
+              <li>Uso em produção: <code>predict_proba(X)[:,1] >= 0.1983</code></li>
+            </ul>
+          </div>
+          <a class="btn" href="calibration_bank_full.html">Abrir relatório</a>
+        </div>
+        <span class="badge badge-done">Concluída</span>
+      </div>
+    </div>
+
+  </div><!-- /timeline -->
+</div><!-- /page -->
+
+<footer>Gerado por Claude Code &middot; Bank Marketing Analysis Pipeline &middot; 2026-04-08</footer>
+
+</body>
+</html>

@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campanha de Depósito a Prazo — Visão Executiva</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; color: #1a1a2e; font-size: 15px; line-height: 1.6; }
+
+  /* ── HEADER ── */
+  .hero { background: linear-gradient(135deg, #1a3a5c 0%, #0d6b9a 100%);
+          color: #fff; padding: 52px 48px 40px; }
+  .hero .tag { display: inline-block; background: rgba(255,255,255,.15);
+               color: #cce8f4; font-size: 11px; font-weight: 700;
+               text-transform: uppercase; letter-spacing: .08em;
+               padding: 4px 12px; border-radius: 20px; margin-bottom: 16px; }
+  .hero h1 { font-size: 32px; font-weight: 800; line-height: 1.2; max-width: 680px; }
+  .hero p  { margin-top: 14px; font-size: 15px; color: #a8d4ea; max-width: 580px; }
+  .hero-meta { margin-top: 28px; display: flex; gap: 32px; flex-wrap: wrap; }
+  .hero-meta span { font-size: 13px; color: #cce8f4; }
+  .hero-meta strong { color: #fff; font-size: 14px; }
+
+  /* ── LAYOUT ── */
+  .wrap { max-width: 960px; margin: 0 auto; padding: 40px 24px 60px; }
+
+  /* ── SECAO ── */
+  .sec-title { font-size: 11px; font-weight: 700; text-transform: uppercase;
+               letter-spacing: .1em; color: #0d6b9a; margin-bottom: 8px; }
+  .sec-head  { font-size: 22px; font-weight: 800; color: #1a1a2e; margin-bottom: 24px; }
+
+  section { margin-bottom: 56px; }
+
+  /* ── NUMEROS GRANDES ── */
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 12px; }
+  .kpi { background: #fff; border-radius: 12px; padding: 24px 20px;
+         box-shadow: 0 2px 8px rgba(0,0,0,.06); text-align: center;
+         border-top: 4px solid #dde3ea; }
+  .kpi.blue   { border-top-color: #0d6b9a; }
+  .kpi.green  { border-top-color: #00a884; }
+  .kpi.orange { border-top-color: #e67e22; }
+  .kpi.red    { border-top-color: #e74c3c; }
+  .kpi .num  { font-size: 36px; font-weight: 800; line-height: 1; }
+  .kpi.blue   .num { color: #0d6b9a; }
+  .kpi.green  .num { color: #00a884; }
+  .kpi.orange .num { color: #e67e22; }
+  .kpi.red    .num { color: #c0392b; }
+  .kpi .lbl  { font-size: 12px; color: #7a8a99; margin-top: 8px; font-weight: 500;
+               text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .sub  { font-size: 12px; color: #b0bec8; margin-top: 4px; }
+
+  /* ── CARDS DE INSIGHT ── */
+  .insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .icard { background: #fff; border-radius: 12px; padding: 24px;
+           box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .icard .icon { font-size: 28px; margin-bottom: 12px; }
+  .icard h3   { font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 8px; }
+  .icard p    { font-size: 13px; color: #5a6a7a; line-height: 1.6; }
+  .icard .highlight { font-weight: 700; color: #0d6b9a; }
+  .icard .pill { display: inline-block; background: #e8f4fb; color: #0d6b9a;
+                 border-radius: 20px; padding: 2px 10px; font-size: 12px;
+                 font-weight: 700; margin: 2px 2px 0 0; }
+  .icard .pill.green  { background: #e6f9f4; color: #00a884; }
+  .icard .pill.orange { background: #fef3e7; color: #e67e22; }
+  .icard .pill.red    { background: #fdecea; color: #c0392b; }
+
+  /* ── COMPARACAO ANTES/DEPOIS ── */
+  .compare { display: grid; grid-template-columns: 1fr 48px 1fr; gap: 0;
+             align-items: center; margin-bottom: 32px; }
+  .compare-box { background: #fff; border-radius: 12px; padding: 28px 24px;
+                 box-shadow: 0 2px 8px rgba(0,0,0,.06); text-align: center; }
+  .compare-box.before { opacity: .75; }
+  .compare-box.after  { border: 2px solid #00a884; }
+  .compare-box .cb-tag { font-size: 11px; font-weight: 700; text-transform: uppercase;
+                         letter-spacing: .07em; margin-bottom: 10px; }
+  .compare-box.before .cb-tag { color: #aaa; }
+  .compare-box.after  .cb-tag { color: #00a884; }
+  .compare-box .cb-num { font-size: 48px; font-weight: 900; line-height: 1; }
+  .compare-box.before .cb-num { color: #c0392b; }
+  .compare-box.after  .cb-num { color: #00a884; }
+  .compare-box .cb-lbl { font-size: 13px; color: #7a8a99; margin-top: 8px; }
+  .compare-box .cb-sub { font-size: 12px; color: #b0bec8; margin-top: 4px; }
+  .compare-arrow { text-align: center; font-size: 28px; color: #00a884; font-weight: 900; }
+
+  /* ── BARRA DE IMPACTO ── */
+  .impact-bar { background: #fff; border-radius: 12px; padding: 28px 32px;
+                box-shadow: 0 2px 8px rgba(0,0,0,.06); margin-bottom: 20px; }
+  .bar-label { display: flex; justify-content: space-between;
+               font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .bar-track { background: #e8edf2; border-radius: 20px; height: 18px; overflow: hidden; margin-bottom: 16px; }
+  .bar-fill  { height: 100%; border-radius: 20px; }
+  .bar-fill.old { background: #e8edf2; width: 12%; background: #f0a58a; }
+  .bar-fill.new { background: #00a884; }
+
+  /* ── RECOMENDACOES ── */
+  .rec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .rec { background: #fff; border-radius: 12px; padding: 24px;
+         box-shadow: 0 2px 8px rgba(0,0,0,.06);
+         display: flex; gap: 16px; align-items: flex-start; }
+  .rec .rec-num { min-width: 36px; height: 36px; border-radius: 50%;
+                  background: #0d6b9a; color: #fff; font-size: 16px;
+                  font-weight: 800; display: flex; align-items: center;
+                  justify-content: center; flex-shrink: 0; }
+  .rec h3 { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+  .rec p  { font-size: 13px; color: #5a6a7a; }
+
+  /* ── AVISO ── */
+  .caveat { background: #fffbf0; border: 1px solid #f5d87a; border-radius: 10px;
+            padding: 18px 22px; font-size: 13px; color: #7a6000; margin-top: 12px; }
+  .caveat strong { color: #5a4400; }
+
+  /* ── FOOTER ── */
+  footer { text-align: center; font-size: 12px; color: #b0bec8;
+           padding: 28px; border-top: 1px solid #e4e8ee; }
+</style>
+</head>
+<body>
+<style id="sitenav-style">
+  #sitenav { background: #1a2a3a; padding: 0 32px; position: sticky; top: 0;
+             z-index: 9999; border-bottom: 2px solid #0d1b26;
+             font-family: 'Segoe UI', Arial, sans-serif; }
+  #sitenav a { display: inline-block; color: #8fa8c0; text-decoration: none;
+               padding: 11px 16px; font-size: 13px; font-weight: 500;
+               border-bottom: 3px solid transparent; box-sizing: border-box;
+               transition: color .15s, background .15s; }
+  #sitenav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+  #sitenav a.nav-active { color: #fff; border-bottom-color: #3498db; }
+</style>
+<nav id="sitenav">
+  <a href="index.html">Pipeline</a>
+  <a href="eda_bank_full.html">EDA</a>
+  <a href="wrangling_bank_full.html">Wrangling</a>
+  <a href="modeling_bank_full.html">Modelagem</a>
+  <a href="calibration_bank_full.html">Calibracao</a>
+  <a href="final_report.html">Relatorio Final</a>
+  <a href="expert_review.html">Parecer Expert</a>
+  <a href="gestor_report.html">Visao do Gestor</a>
+  <a href="dummies_guide.html">Guia For Dummies</a>
+</nav>
+<script>
+  (function(){
+    var page = location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sitenav a').forEach(function(a){
+      if (a.getAttribute('href') === page) a.classList.add('nav-active');
+    });
+  })();
+</script>
+
+
+
+<div class="hero">
+  <div class="tag">Visão Executiva — Campanha de Telemarketing</div>
+  <h1>Podemos ser 4× mais eficientes na nossa próxima campanha</h1>
+  <p>Uma análise dos dados históricos revelou padrões claros sobre quais clientes
+     têm maior propensão a contratar o depósito a prazo — e como usar isso para
+     reduzir custos e aumentar conversões.</p>
+  <div class="hero-meta">
+    <span><strong>45.211</strong> clientes analisados</span>
+    <span><strong>5.289</strong> contratos fechados</span>
+    <span><strong>Abril 2026</strong></span>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ── SITUAÇÃO ATUAL ── -->
+  <section>
+    <div class="sec-title">Situação atual</div>
+    <div class="sec-head">O problema: ligamos para todos, mas poucos convertem</div>
+
+    <div class="kpi-row">
+      <div class="kpi blue">
+        <div class="num">45 mil</div>
+        <div class="lbl">Clientes contactados</div>
+        <div class="sub">na última campanha</div>
+      </div>
+      <div class="kpi red">
+        <div class="num">88%</div>
+        <div class="lbl">Recusaram</div>
+        <div class="sub">não contrataram</div>
+      </div>
+      <div class="kpi orange">
+        <div class="num">1 em 9</div>
+        <div class="lbl">Taxa de conversão</div>
+        <div class="sub">11,7% em média</div>
+      </div>
+      <div class="kpi green">
+        <div class="num">5.289</div>
+        <div class="lbl">Contratos fechados</div>
+        <div class="sub">oportunidade real</div>
+      </div>
+    </div>
+
+    <div class="caveat">
+      <strong>Em outras palavras:</strong> a cada 9 ligações realizadas, 8 não resultam em contrato.
+      Estamos gastando tempo e custo operacional com clientes que dificilmente vão contratar.
+    </div>
+  </section>
+
+  <!-- ── O QUE DESCOBRIMOS ── -->
+  <section>
+    <div class="sec-title">O que os dados revelam</div>
+    <div class="sec-head">Alguns clientes têm muito mais propensão a contratar</div>
+
+    <div class="insight-grid">
+
+      <div class="icard">
+        <div class="icon">👤</div>
+        <h3>Perfil com maior chance de contratar</h3>
+        <p>
+          <span class="pill green">Estudantes — 29%</span>
+          <span class="pill green">Aposentados — 23%</span>
+          <span class="pill">Desempregados — 16%</span>
+          <br><br>
+          Estudantes e aposentados têm taxa de adesão
+          <span class="highlight">2 a 3 vezes acima da média</span>.
+          Blue-collar e entrepreneurs têm as menores taxas (7–8%).
+        </p>
+      </div>
+
+      <div class="icard">
+        <div class="icon">📞</div>
+        <h3>Histórico de contato importa muito</h3>
+        <p>
+          Clientes que <span class="highlight">já fecharam contrato em campanha anterior</span>
+          têm taxa de adesão de <span class="highlight">65%</span> — 5× acima da média.
+          <br><br>
+          <span class="pill green">Já converteu antes — 65%</span>
+          <span class="pill red">Nunca contactado — 9%</span>
+          <br><br>
+          Reativar clientes fiéis é mais eficiente do que prospectar novos.
+        </p>
+      </div>
+
+      <div class="icard">
+        <div class="icon">📅</div>
+        <h3>A época da campanha faz diferença</h3>
+        <p>
+          Ligar nos meses certos pode multiplicar as conversões.
+          <br><br>
+          <span class="pill green">Mar — 52%</span>
+          <span class="pill green">Dez — 47%</span>
+          <span class="pill green">Set — 47%</span>
+          <span class="pill green">Out — 44%</span>
+          <br>
+          <span class="pill red">Mai — 7%</span>
+          <span class="pill red">Jul — 9%</span>
+          <br><br>
+          Evitar maio e julho pode poupar uma parcela significativa do custo operacional.
+        </p>
+      </div>
+
+      <div class="icard">
+        <div class="icon">🎂</div>
+        <h3>Faixa etária: jovens e idosos se destacam</h3>
+        <p>
+          Clientes abaixo de 30 anos e acima de 60 anos têm
+          <span class="highlight">maior propensão a contratar</span>
+          do que a faixa intermediária (35–55 anos), que representa a maior parte da base
+          mas converte proporcionalmente menos.
+        </p>
+      </div>
+
+      <div class="icard">
+        <div class="icon">💰</div>
+        <h3>Saldo em conta é um sinal</h3>
+        <p>
+          Clientes com <span class="highlight">saldo positivo e estável</span>
+          têm maior propensão. Clientes com saldo negativo (cheque especial utilizado)
+          apresentam taxa de adesão abaixo da média — faz sentido priorizar
+          quem já tem capacidade de investir.
+        </p>
+      </div>
+
+      <div class="icard">
+        <div class="icon">🔁</div>
+        <h3>Menos contatos, melhor resultado</h3>
+        <p>
+          Clientes contactados <span class="highlight">1 ou 2 vezes</span>
+          na mesma campanha têm taxa de conversão muito superior
+          a clientes abordados repetidamente.
+          <br><br>
+          Insistir com quem já recusou reduz a taxa de conversão e
+          gera desgaste desnecessário.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ── O QUE PROPOMOS ── -->
+  <section>
+    <div class="sec-title">A solução</div>
+    <div class="sec-head">Um sistema de pontuação que prioriza quem tem mais chance de contratar</div>
+
+    <p style="color:#5a6a7a;margin-bottom:28px;max-width:680px;">
+      Com base nos padrões descobertos, desenvolvemos um sistema que atribui uma pontuação de propensão
+      a cada cliente. Antes de ligar, a equipe recebe uma lista já ordenada pelos clientes
+      com maior probabilidade de fechar contrato.
+    </p>
+
+    <div class="compare">
+      <div class="compare-box before">
+        <div class="cb-tag">Sem priorização</div>
+        <div class="cb-num">12</div>
+        <div class="cb-lbl">contratos a cada 100 ligações</div>
+        <div class="cb-sub">abordagem atual — lista aleatória</div>
+      </div>
+      <div class="compare-arrow">→</div>
+      <div class="compare-box after">
+        <div class="cb-tag">Com priorização</div>
+        <div class="cb-num">47</div>
+        <div class="cb-lbl">contratos a cada 100 ligações</div>
+        <div class="cb-sub">usando o sistema de pontuação</div>
+      </div>
+    </div>
+
+    <div class="impact-bar">
+      <div class="bar-label">
+        <span>Eficiência por ligação — sem priorização</span>
+        <span style="color:#c0392b;font-weight:700;">12%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill old" style="width:12%;"></div></div>
+
+      <div class="bar-label">
+        <span>Eficiência por ligação — com priorização</span>
+        <span style="color:#00a884;font-weight:700;">47%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill new" style="width:47%;"></div></div>
+    </div>
+  </section>
+
+  <!-- ── IMPACTO ESPERADO ── -->
+  <section>
+    <div class="sec-title">Impacto esperado</div>
+    <div class="sec-head">Mesmos resultados com muito menos custo</div>
+
+    <div class="kpi-row">
+      <div class="kpi green">
+        <div class="num">4×</div>
+        <div class="lbl">Mais eficiente</div>
+        <div class="sub">por ligação realizada</div>
+      </div>
+      <div class="kpi green">
+        <div class="num">−75%</div>
+        <div class="lbl">Menos ligações</div>
+        <div class="sub">para a mesma conversão</div>
+      </div>
+      <div class="kpi blue">
+        <div class="num">51%</div>
+        <div class="lbl">Dos interessados</div>
+        <div class="sub">identificados pelo sistema</div>
+      </div>
+      <div class="kpi orange">
+        <div class="num">47</div>
+        <div class="lbl">Contratos por 100 ligações</div>
+        <div class="sub">vs 12 sem o sistema</div>
+      </div>
+    </div>
+
+    <div class="caveat">
+      <strong>Exemplo prático:</strong> Para fechar 500 contratos, hoje são necessárias
+      ~4.300 ligações (a 12% de taxa). Com o sistema de priorização, o mesmo resultado
+      exige ~1.100 ligações (a 47% de taxa) — uma redução de custo operacional de
+      aproximadamente 75%.
+    </div>
+  </section>
+
+  <!-- ── RECOMENDAÇÕES ── -->
+  <section>
+    <div class="sec-title">Recomendações</div>
+    <div class="sec-head">O que fazer na próxima campanha</div>
+
+    <div class="rec-grid">
+      <div class="rec">
+        <div class="rec-num">1</div>
+        <div>
+          <h3>Usar a lista priorizada pelo sistema</h3>
+          <p>Antes de cada campanha, gerar a lista de clientes ordenada por pontuação de propensão
+             e começar pelos que têm maior pontuação. O sistema já está pronto para uso.</p>
+        </div>
+      </div>
+      <div class="rec">
+        <div class="rec-num">2</div>
+        <div>
+          <h3>Priorizar clientes com histórico positivo</h3>
+          <p>Clientes que já contrataram em campanhas anteriores devem estar no topo da lista —
+             taxa de conversão de 65% contra 12% da média geral.</p>
+        </div>
+      </div>
+      <div class="rec">
+        <div class="rec-num">3</div>
+        <div>
+          <h3>Concentrar esforços no período certo</h3>
+          <p>Priorizar campanhas em março, setembro, outubro e dezembro.
+             Evitar ou reduzir volume em maio e julho, onde a taxa de conversão
+             cai para menos de 10%.</p>
+        </div>
+      </div>
+      <div class="rec">
+        <div class="rec-num">4</div>
+        <div>
+          <h3>Não insistir com quem recusou</h3>
+          <p>Limitar a 2 tentativas por cliente por campanha. Após duas recusas,
+             remover da lista ativa. Insistência reduz conversão e gera desgaste.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── LIMITAÇÕES ── -->
+  <section>
+    <div class="sec-title">Pontos de atenção</div>
+    <div class="sec-head">O que considerar antes de implementar</div>
+
+    <div class="insight-grid">
+      <div class="icard">
+        <div class="icon">⚠️</div>
+        <h3>O sistema não é perfeito</h3>
+        <p>Cerca de <span class="highlight">49% dos clientes interessados</span>
+           não são identificados pelo sistema. Ele aumenta muito a eficiência,
+           mas não garante encontrar todos os potenciais clientes.</p>
+      </div>
+      <div class="icard">
+        <div class="icon">🔄</div>
+        <h3>Atualização periódica</h3>
+        <p>O sistema foi treinado com dados históricos. Para manter a precisão,
+           deve ser <span class="highlight">atualizado a cada nova campanha</span>
+           com os resultados mais recentes.</p>
+      </div>
+      <div class="icard">
+        <div class="icon">📊</div>
+        <h3>Monitorar os resultados</h3>
+        <p>Registrar os resultados de cada ligação durante a campanha para
+           validar se a taxa de conversão esperada (47%) está sendo atingida
+           e ajustar se necessário.</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Análise realizada sobre dados históricos de campanha de telemarketing bancário &nbsp;·&nbsp;
+  Abril 2026 &nbsp;·&nbsp;
+  <a href="final_report.html" style="color:#0d6b9a;text-decoration:none;">Ver relatório técnico completo</a>
+</footer>
+
+</body>
+</html>

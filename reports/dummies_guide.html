@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia For Dummies — Pipeline de Análise Bank Marketing</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #2d3436; font-size: 15px; line-height: 1.7; }
+
+    header {
+      background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+      color: #fff; padding: 40px 40px 32px;
+    }
+    header .tag { font-size: 11px; text-transform: uppercase; letter-spacing: .1em;
+                  background: rgba(255,255,255,.15); padding: 4px 10px; border-radius: 20px;
+                  display: inline-block; margin-bottom: 14px; }
+    header h1 { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
+    header p  { color: rgba(255,255,255,.8); font-size: 14px; max-width: 700px; }
+
+    .page { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    /* ── TOC ─────────────────────────────────────────────────── */
+    .toc { background: #fff; border-radius: 12px; padding: 28px 32px;
+           box-shadow: 0 1px 4px rgba(0,0,0,.07); margin-bottom: 40px; }
+    .toc h2 { font-size: 15px; font-weight: 700; color: #636e72; text-transform: uppercase;
+               letter-spacing: .07em; margin-bottom: 16px; }
+    .toc ol { padding-left: 20px; }
+    .toc li { margin-bottom: 6px; }
+    .toc a  { color: #0984e3; text-decoration: none; font-size: 14px; }
+    .toc a:hover { text-decoration: underline; }
+
+    /* ── SECTION ─────────────────────────────────────────────── */
+    .section { margin-bottom: 48px; }
+    .section-header {
+      display: flex; align-items: center; gap: 14px;
+      background: linear-gradient(135deg, #1a2a3a 0%, #2c3e50 100%);
+      color: #fff; border-radius: 12px 12px 0 0; padding: 20px 28px;
+    }
+    .section-num { font-size: 26px; font-weight: 800; opacity: .4; min-width: 36px; }
+    .section-title { font-size: 18px; font-weight: 700; }
+    .section-sub   { font-size: 13px; color: rgba(255,255,255,.6); margin-top: 2px; }
+    .section-body  { background: #fff; border-radius: 0 0 12px 12px;
+                     box-shadow: 0 2px 8px rgba(0,0,0,.07); padding: 28px 32px; }
+
+    /* ── CONCEPT CARD ────────────────────────────────────────── */
+    .concept { border: 1px solid #e0e4ea; border-radius: 10px; margin-bottom: 24px; overflow: hidden; }
+    .concept-title { background: #f8f9fb; padding: 14px 20px; font-weight: 700; font-size: 15px;
+                     border-bottom: 1px solid #e0e4ea; display: flex; align-items: center; gap: 10px; }
+    .concept-title .badge-concept { font-size: 11px; font-weight: 600; text-transform: uppercase;
+                                     padding: 2px 8px; border-radius: 20px; }
+    .badge-term    { background: #dfe6e9; color: #636e72; }
+    .badge-decision{ background: #ffeaa7; color: #b7950b; }
+    .badge-problem { background: #ffd6d6; color: #c0392b; }
+    .badge-method  { background: #d5f5e3; color: #1e8449; }
+
+    .concept-body { display: grid; grid-template-columns: 1fr 1fr; }
+
+    .layer { padding: 18px 20px; }
+    .layer-tech   { border-right: 1px solid #e0e4ea; background: #fdfdfd; }
+    .layer-dummies{ background: #fffbf0; }
+
+    .layer-label {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
+      margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+    .layer-label.tech   { color: #2980b9; }
+    .layer-label.dummies{ color: #d35400; }
+
+    .layer p  { font-size: 13.5px; line-height: 1.7; margin-bottom: 8px; color: #2d3436; }
+    .layer p:last-child { margin-bottom: 0; }
+
+    /* ── CODE / FORMULA ──────────────────────────────────────── */
+    code { background: #f0f4f8; padding: 2px 6px; border-radius: 4px; font-size: 12.5px;
+           font-family: 'Cascadia Code', 'Fira Code', monospace; color: #c0392b; }
+    pre  { background: #1e2a38; color: #a8d8f0; padding: 14px 18px; border-radius: 8px;
+           font-size: 12px; overflow-x: auto; margin: 10px 0;
+           font-family: 'Cascadia Code', 'Fira Code', monospace; line-height: 1.6; }
+
+    /* ── ALERT / HIGHLIGHT ──────────────────────────────────── */
+    .alert { border-radius: 8px; padding: 14px 18px; margin: 14px 0; font-size: 13.5px; }
+    .alert-danger  { background: #fff0f0; border-left: 4px solid #e74c3c; color: #922b21; }
+    .alert-success { background: #f0fff4; border-left: 4px solid #27ae60; color: #1e8449; }
+    .alert-info    { background: #e8f4fd; border-left: 4px solid #3498db; color: #1a5276; }
+    .alert-warning { background: #fffbea; border-left: 4px solid #f1c40f; color: #9a7d0a; }
+
+    /* ── METRICS ────────────────────────────────────────────── */
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 16px 0; }
+    .metric  { background: #f8f9fb; border-radius: 8px; padding: 14px; text-align: center;
+               border: 1px solid #e0e4ea; }
+    .metric .mval { font-size: 24px; font-weight: 800; color: #2c3e50; }
+    .metric .mlbl { font-size: 11px; color: #636e72; text-transform: uppercase;
+                    letter-spacing: .06em; margin-top: 4px; }
+
+    /* ── COMPARISON ─────────────────────────────────────────── */
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+    .compare-before { background: #fff0f0; border-radius: 8px; padding: 14px 18px;
+                       border: 1px solid #fcc; }
+    .compare-after  { background: #f0fff4; border-radius: 8px; padding: 14px 18px;
+                       border: 1px solid #9ec; }
+    .compare-label  { font-size: 11px; font-weight: 700; text-transform: uppercase;
+                      letter-spacing: .07em; margin-bottom: 8px; }
+    .compare-before .compare-label { color: #c0392b; }
+    .compare-after  .compare-label  { color: #1e8449; }
+    .compare p { font-size: 13px; color: #2d3436; }
+
+    /* ── FLOW ───────────────────────────────────────────────── */
+    .flow { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+    .flow-step { background: #2c3e50; color: #fff; border-radius: 6px; padding: 8px 14px;
+                 font-size: 12.5px; font-weight: 600; }
+    .flow-arrow { color: #b2bec3; font-size: 18px; font-weight: 300; }
+
+    /* ── DECISION RECORD ────────────────────────────────────── */
+    .decision { background: #fffbf0; border: 1px solid #f0d060; border-radius: 10px;
+                padding: 18px 22px; margin: 16px 0; }
+    .decision-label { font-size: 11px; font-weight: 700; text-transform: uppercase;
+                      letter-spacing: .08em; color: #b7950b; margin-bottom: 8px; }
+    .decision h4 { font-size: 14px; font-weight: 700; margin-bottom: 8px; color: #7d6608; }
+    .decision p  { font-size: 13.5px; color: #5d5031; margin-bottom: 6px; }
+    .decision p:last-child { margin-bottom: 0; }
+
+    /* ── TABLE ──────────────────────────────────────────────── */
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+    th { background: #2c3e50; color: #fff; padding: 10px 14px; text-align: left; font-weight: 600; }
+    td { padding: 9px 14px; border-bottom: 1px solid #e0e4ea; vertical-align: top; }
+    tr:nth-child(even) td { background: #f8f9fb; }
+    tr:hover td { background: #eef2f7; }
+
+    /* ── FOOTER ─────────────────────────────────────────────── */
+    footer { text-align: center; font-size: 12px; color: #b2bec3; padding: 28px; }
+
+    /* ── RESPONSIVE ─────────────────────────────────────────── */
+    @media (max-width: 680px) {
+      .concept-body { grid-template-columns: 1fr; }
+      .layer-tech   { border-right: none; border-bottom: 1px solid #e0e4ea; }
+      .metrics      { grid-template-columns: 1fr 1fr; }
+      .compare      { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<style id="sitenav-style">
+  #sitenav { background: #1a2a3a; padding: 0 32px; position: sticky; top: 0;
+             z-index: 9999; border-bottom: 2px solid #0d1b26;
+             font-family: 'Segoe UI', Arial, sans-serif; }
+  #sitenav a { display: inline-block; color: #8fa8c0; text-decoration: none;
+               padding: 11px 16px; font-size: 13px; font-weight: 500;
+               border-bottom: 3px solid transparent; box-sizing: border-box;
+               transition: color .15s, background .15s; }
+  #sitenav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+  #sitenav a.nav-active { color: #fff; border-bottom-color: #3498db; }
+</style>
+<nav id="sitenav">
+  <a href="index.html">Pipeline</a>
+  <a href="eda_bank_full.html">EDA</a>
+  <a href="wrangling_bank_full.html">Wrangling</a>
+  <a href="modeling_bank_full.html">Modelagem</a>
+  <a href="calibration_bank_full.html">Calibracao</a>
+  <a href="final_report.html">Relatorio Final</a>
+  <a href="expert_review.html">Parecer Expert</a>
+  <a href="gestor_report.html">Visao do Gestor</a>
+  <a href="dummies_guide.html">Guia For Dummies</a>
+</nav>
+<script>
+  (function(){
+    var page = location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sitenav a').forEach(function(a){
+      if (a.getAttribute('href') === page) a.classList.add('nav-active');
+    });
+  })();
+</script>
+
+
+<header>
+  <div class="tag">Guia Educativo</div>
+  <h1>Pipeline de Análise Bank Marketing — For Dummies</h1>
+  <p>Um guia completo do início ao fim, com explicação técnica precisa e explicação "for dummies" para cada conceito, decisão e etapa do processo.</p>
+</header>
+
+<div class="page">
+
+  <div class="toc">
+    <h2>O que você vai aprender</h2>
+    <ol>
+      <li><a href="#s1">O Problema de Negócio — por onde tudo começa</a></li>
+      <li><a href="#s2">EDA — Análise Exploratória de Dados</a></li>
+      <li><a href="#s3">Problemas clássicos de dados que todo iniciante encontra</a></li>
+      <li><a href="#s4">Wrangling — Limpeza e transformação dos dados</a></li>
+      <li><a href="#s5">Machine Learning Pipeline — o coração do modelo</a></li>
+      <li><a href="#s6">Validação e seleção do modelo certo</a></li>
+      <li><a href="#s7">Métricas — o que cada número realmente quer dizer</a></li>
+      <li><a href="#s8">Calibração de Threshold — o ajuste fino que muda tudo</a></li>
+      <li><a href="#s9">ADRs — Por que documentar decisões é tão importante</a></li>
+      <li><a href="#s10">O resultado final — do início ao fim em uma página</a></li>
+    </ol>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 1. O PROBLEMA -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section" id="s1">
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div>
+        <div class="section-title">O Problema de Negócio</div>
+        <div class="section-sub">Por onde tudo começa — definindo o que queremos resolver</div>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Contexto</span>
+          O Dataset Bank Marketing
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Dataset com <strong>45.211 registros</strong> de uma campanha de telemarketing de um banco português. Cada linha representa uma ligação para um cliente, com 16 features socioeconômicas e de campanha. O target binário <code>y</code> indica se o cliente subscreveu um depósito a prazo (<code>yes</code>/<code>no</code>).</p>
+            <p>Objetivo: treinar um classificador binário supervisionado que, dado o perfil do cliente, prediga a probabilidade de conversão — permitindo priorizar os contatos mais promissores.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Imagina que você trabalha num banco e precisa ligar para clientes para vender um produto (um tipo de investimento). Como você tem limitação de tempo e equipe, quer ligar primeiro para as pessoas <strong>mais propensas a dizer sim</strong>.</p>
+            <p>O que temos é uma lista de 45 mil ligações já feitas, onde sabemos quem disse sim e quem disse não. A ideia é: <em>"será que o perfil de quem disse sim tem algum padrão?"</em>. Se tiver, podemos usar isso para decidir quem ligar primeiro.</p>
+            <p>Isso é Machine Learning supervisionado: você mostra exemplos com resposta conhecida para um algoritmo, e ele aprende o padrão.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Conceito</span>
+          Variável Target (Alvo)
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>A variável target <code>y</code> é o que queremos prever. Em classificação binária, assume dois valores: <code>yes</code> (subscreveu) ou <code>no</code> (não subscreveu). O modelo aprende a mapear as features de entrada para uma probabilidade de <code>y = yes</code>.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Pense numa prova: as questões são as features (dados do cliente) e o gabarito é o target (sim ou não). O modelo é como um aluno que estuda o gabarito de provas antigas para aprender a responder novas questões sem gabarito.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="alert alert-info">
+        <strong>Regra de ouro:</strong> Antes de escrever uma linha de código, entenda o problema de negócio. Um modelo tecnicamente perfeito que resolve o problema errado é inútil. Aqui, o problema não é "maximizar acurácia" — é "encontrar os clientes certos para ligar".
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 2. EDA -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section" id="s2">
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div>
+        <div class="section-title">EDA — Análise Exploratória de Dados</div>
+        <div class="section-sub">Conhecer os dados antes de modelar — a etapa mais ignorada e mais importante</div>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Conceito</span>
+          O que é EDA?
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Análise Exploratória de Dados (EDA) é o processo de investigar um dataset usando estatística descritiva e visualizações para entender distribuições, relacionamentos entre variáveis, anomalias e padrões. Ferramentas comuns: <code>df.describe()</code>, histogramas, boxplots, heatmaps de correlação.</p>
+            <p>No projeto, usamos <code>ydata-profiling</code> para geração automática de relatório, complementado por análise manual de correlações (Pearson para numéricas, Cramér's V para categóricas) e testes de normalidade (KS test).</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Você compraria um carro sem abrir o capô? EDA é abrir o capô dos seus dados. Antes de construir qualquer modelo, precisamos entender: os dados fazem sentido? Tem algo esquisito? O que influencia o target?</p>
+            <p>É como ler o manual de instruções antes de montar um móvel — muita gente pula essa etapa e depois se arrepende quando o modelo não funciona.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Conceito</span>
+          Distribuição e Estatística Descritiva
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Média, mediana, desvio padrão, quartis (Q1/Q3/IQR) descrevem o comportamento central e a dispersão de uma variável numérica. A diferença entre média e mediana indica assimetria (skewness). Exemplo: <code>balance</code> tem média 1360 mas mediana 448 — distribuição fortemente assimétrica à direita com outliers de saldo alto.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Imagina as idades dos clientes: a maioria tem entre 30 e 50 anos, mas tem alguns com 90 anos. A <strong>média</strong> vai puxar para cima por causa dos idosos, mas a <strong>mediana</strong> (o valor do meio) vai refletir melhor a realidade da maioria. Quando média ≠ mediana, tem algo suspeito nos dados.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Conceito</span>
+          Correlação — Pearson e Cramér's V
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p><strong>Pearson</strong>: mede correlação linear entre duas variáveis numéricas. Varia de -1 (correlação negativa perfeita) a +1 (positiva perfeita). Zero indica ausência de relação linear (não de qualquer relação).</p>
+            <p><strong>Cramér's V</strong>: equivalente do Pearson para variáveis categóricas, baseado no qui-quadrado. Varia de 0 a 1. Útil para detectar associação entre variáveis nominais como <code>job</code> e <code>y</code>.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Correlação mede se duas variáveis "andam juntas". Se quando A sobe B também sobe, correlação positiva. Se quando A sobe B cai, negativa. Pearson é para números, Cramér's V é para categorias (como profissão e estado civil).</p>
+            <p>Analogia: "quando a temperatura sobe, o consumo de sorvete sobe" — correlação positiva. Mas cuidado: correlação não é causalidade. Sorvete não causa calor.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-problem">Problema Encontrado</span>
+          Desbalanceamento de Classes (Class Imbalance)
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>O dataset tem <strong>88.3% no</strong> e <strong>11.7% yes</strong> — ratio de 7.5:1. Um modelo que sempre prevê "no" atinge 88% de acurácia sem aprender nada. Isso invalida acurácia como métrica e exige estratégias como <code>class_weight='balanced'</code>, SMOTE, ou ajuste de threshold.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Imagina que você treina um modelo para detectar fraudes, mas apenas 1% das transações são fraude. O modelo pode simplesmente dizer "não é fraude" para tudo e estar certo 99% do tempo — mas é inútil! O mesmo acontece aqui: 88% disseram não, então um modelo preguiçoso que sempre diz "não" parece bom mas não serve para nada.</p>
+            <p>Precisamos de estratégias especiais para que o modelo "preste atenção" nos casos raros (os "sim").</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 3. PROBLEMAS CLÁSSICOS -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section" id="s3">
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div>
+        <div class="section-title">Problemas Clássicos de Dados</div>
+        <div class="section-sub">As armadilhas que todo iniciante cai — e como evitar</div>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-problem">Problema Crítico</span>
+          Data Leakage — O pior erro possível em ML
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Data leakage ocorre quando informação do futuro (ou do target) vaza para as features de treino. A variável <code>duration</code> (duração da ligação) é o exemplo clássico: ela só existe <em>depois</em> da ligação acontecer, e ligações longas correlacionam fortemente com conversão (clientes que disseram sim ficaram mais tempo no telefone).</p>
+            <p>Um modelo treinado com <code>duration</code> teria ROC-AUC próximo de 0.90, mas seria inutilizável em produção — na hora de decidir a quem ligar, você ainda não fez a ligação, logo não tem a duração.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Imagine estudar para uma prova com o gabarito na mão. Você vai tirar 10, mas no dia da prova (sem gabarito) vai mal. Data leakage é isso: usar uma informação que você só teria <em>depois</em> do resultado para treinar o modelo.</p>
+            <p>No nosso caso: a ligação durou 10 minutos → o cliente disse sim. Mas quando você quer prever <em>antes</em> de ligar, você ainda não sabe a duração! Usar essa coluna é trapaça — o modelo aprende algo que não pode usar na prática.</p>
+            <div class="alert alert-danger">
+              <strong>Regra:</strong> Se uma coluna só existe <em>após</em> ou <em>em consequência</em> do evento que você quer prever, ela é leakage. Remova-a imediatamente.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-problem">Problema</span>
+          Missing Implícito — Ausência que não aparece como NaN
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Valores ausentes nem sempre são <code>NaN</code>. A coluna <code>poutcome</code> (resultado da campanha anterior) tem 81.7% como <code>"unknown"</code> — o dado não existe, mas foi codificado como uma categoria string. Ferramentas como <code>df.isnull()</code> não detectam esse padrão.</p>
+            <p>Isso exige inspeção manual e domain knowledge. O tratamento: criar feature derivada <code>previous_outcome_success</code> (0/1) e descartar a original que mistura "sem histórico" com "histórico negativo".</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Num formulário de cadastro, ao invés de deixar o campo em branco, alguém preencheu "desconhecido". A informação está ausente, mas <em>parece</em> preenchida. O computador não sabe que "desconhecido" significa "não temos essa informação".</p>
+            <p>É como se em vez de deixar o campo de telefone em branco, todo mundo escrevesse "000-0000". Você precisa saber isso para não tratar o "000-0000" como um número real de telefone.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-problem">Problema</span>
+          Valor Sentinela — Número com significado especial escondido
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>A coluna <code>pdays</code> representa "quantos dias desde o último contato". Porém, 87.8% dos registros têm valor <code>-1</code>, que significa "nunca foi contactado antes". Isso mistura semântica numérica com semântica categórica numa mesma coluna.</p>
+            <p>Tratar <code>-1</code> como número distorce qualquer cálculo estatístico (média, correlação). A solução: extrair o sinal em <code>contacted_before = (pdays != -1)</code> e descartar <code>pdays</code>.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Imagine uma planilha de vendas onde o campo "data do último pedido" usa <code>-1</code> para clientes novos que nunca compraram. Se você calcular a média das datas, o <code>-1</code> vai estragar tudo — porque <code>-1</code> aqui não é uma data, é um aviso de "não existe".</p>
+            <p>É um valor sentinela: um número usado para sinalizar uma condição especial, não um valor real. Precisamos separar isso em duas informações: "já foi contactado antes? (sim/não)" e "há quantos dias (se sim)".</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-problem">Problema</span>
+          Outliers — Valores extremos que podem distorcer o modelo
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Outliers são observações que se desviam significativamente da distribuição geral. Detectamos usando IQR (valores além de Q1-1.5×IQR ou Q3+1.5×IQR) e Z-score (|z| > 3). Exemplo: <code>campaign</code> tem clientes contactados 63 vezes, enquanto 75% foram contactados ≤3 vezes.</p>
+            <p>Solução: Winsorização (capping nos percentis 1% e 99%) dentro do sklearn.Pipeline, aplicada apenas com fit no treino, para evitar leakage.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Se 99% das pessoas têm salário entre R$1.000 e R$20.000, e uma pessoa tem salário de R$50 milhões, essa pessoa é um outlier. Ela vai distorcer a média e confundir o modelo — que vai tentar entender por que ela é tão diferente, quando na verdade é só uma exceção.</p>
+            <p>Winsorização é como "cortar as pontas": qualquer valor abaixo do percentil 1% vira o percentil 1%, qualquer valor acima do 99% vira o 99%. Não deletamos o registro, só limitamos o impacto do extremo.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 4. WRANGLING -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section" id="s4">
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div>
+        <div class="section-title">Wrangling — Limpeza e Transformação</div>
+        <div class="section-sub">Transformar dados brutos em dados que o modelo consegue usar</div>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Conceito</span>
+          Feature Engineering — Criar informação nova a partir da existente
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Feature engineering é o processo de criar novas variáveis a partir das existentes para capturar sinais que o modelo não conseguiria aprender diretamente. No projeto, criamos duas features derivadas:</p>
+            <pre>contacted_before = (pdays != -1).astype(int)
+previous_outcome_success = (poutcome == "success").astype(int)</pre>
+            <p>Essas features binárias encapsulam o sinal relevante (já foi contactado / anterior bem-sucedido) sem a ambiguidade dos valores originais.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Às vezes os dados brutos não estão no formato certo para o modelo aprender. É como se você tivesse a data de nascimento e precisasse do campo "é maior de 18 anos?" — você cria uma coluna nova calculando a partir do que já existe.</p>
+            <p>No nosso caso: em vez de dar ao modelo o número enigmático <code>pdays=-1</code>, criamos uma coluna simples "foi contactado antes? 0 ou 1". Isso é mais claro para o modelo aprender.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Conceito</span>
+          Encoding — Transformar texto em número
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Algoritmos de ML trabalham com números. Variáveis categóricas precisam ser convertidas:</p>
+            <table>
+              <tr><th>Tipo</th><th>Quando usar</th><th>Exemplo</th></tr>
+              <tr><td><strong>Ordinal</strong></td><td>Existe ordem natural entre as categorias</td><td><code>education</code>: primary=0, secondary=1, tertiary=2</td></tr>
+              <tr><td><strong>Binário (0/1)</strong></td><td>Variável com apenas dois valores</td><td><code>default</code>: no=0, yes=1</td></tr>
+              <tr><td><strong>One-Hot</strong></td><td>Categorias sem ordem, múltiplos valores</td><td><code>job</code>: vira job_admin, job_blue-collar, etc.</td></tr>
+            </table>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>O modelo não entende "azul", "vermelho", "verde" — só entende números. Então precisamos converter. Mas como?</p>
+            <p><strong>Opção errada:</strong> azul=1, vermelho=2, verde=3. O modelo vai pensar que verde > vermelho > azul, o que não faz sentido.</p>
+            <p><strong>Opção certa (One-Hot):</strong> criar 3 colunas: <code>é_azul</code>, <code>é_vermelho</code>, <code>é_verde</code>, cada uma com 0 ou 1. Assim não tem ordem implícita.</p>
+            <p><strong>Exceção (Ordinal):</strong> para "nível de escolaridade" faz sentido usar 0, 1, 2 porque há uma ordem real: primário < secundário < universitário.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="decision">
+        <div class="decision-label">Decisão Arquitetural — ADR-0002</div>
+        <h4>Por que scaling ficou fora do wrangling?</h4>
+        <p>Scaling (normalização dos números) e winsorização (limitação de outliers) foram movidos para o Pipeline de modelagem. O motivo: se fossem feitos no wrangling, usariam informações do test set para calibrar os parâmetros, causando data leakage. Dentro do sklearn.Pipeline, o <code>fit()</code> acontece apenas no treino — o test set é transformado mas nunca influencia os parâmetros.</p>
+        <p><strong>For dummies:</strong> é como estudar a prova com o gabarito. Se você usa o test set para decidir "como normalizar", você está trapaceando com os dados que deveria usar só para avaliação. O scaling dentro do Pipeline garante que você "aprende a normalização" só com os dados de treino e aplica essa normalização nos de teste.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 5. PIPELINE -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section" id="s5">
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div>
+        <div class="section-title">sklearn Pipeline — O coração do modelo</div>
+        <div class="section-sub">Por que encadear tudo num Pipeline e não fazer passo a passo</div>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-method">Método</span>
+          O que é um sklearn Pipeline?
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Um <code>sklearn.Pipeline</code> encadeia transformadores e um estimador final em um único objeto. Ao chamar <code>pipeline.fit(X_train, y_train)</code>, cada transformador executa <code>fit_transform()</code> sequencialmente, e o estimador final executa <code>fit()</code>. Ao chamar <code>pipeline.predict(X_test)</code>, cada transformador executa apenas <code>transform()</code> (sem re-fit), garantindo que os parâmetros aprendidos no treino sejam aplicados ao teste.</p>
+            <pre>pipeline = Pipeline([
+  ("preprocessor", ColumnTransformer([
+      ("numeric", Pipeline([
+          ("winsor", Winsorizer()),
+          ("scaler", RobustScaler()),
+      ]), NUMERIC_COLS),
+  ], remainder="passthrough")),
+  ("clf", GradientBoostingClassifier()),
+])</pre>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Imagine uma linha de produção de biscoitos: misturar → assar → empacotar. Se você treinar a linha com biscoitos de chocolate, ela aprende a temperatura certa para chocolate. Quando você passa biscoitos de baunilha no mesmo forno, usa a temperatura que aprendeu com o chocolate — não aprende uma nova temperatura de cada vez.</p>
+            <p>O Pipeline faz o mesmo: aprende todos os parâmetros com os dados de treino (temperatura, velocidade da esteira, etc.) e aplica esses parâmetros aprendidos para processar os dados de teste sem "re-aprender".</p>
+            <div class="alert alert-success">
+              <strong>Benefício principal:</strong> Impossibilitar data leakage por design. Não importa o quão distraído você esteja, o Pipeline vai garantir que o test set nunca influencie os parâmetros de transformação.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-method">Método</span>
+          ColumnTransformer — Transformações diferentes para colunas diferentes
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p><code>ColumnTransformer</code> aplica transformações diferentes para subconjuntos de colunas. <code>remainder="passthrough"</code> deixa as colunas não mencionadas (já encodadas) passar sem transformação. Isso permite combinar pipelines numéricos e categóricos em um único objeto serializável.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Pense em uma esteira com operadores especializados: o operador de frutas pega só as frutas, o operador de vegetais pega só os vegetais, e o que sobra passa direto. No nosso pipeline: colunas numéricas (age, balance, etc.) passam pelo Winsorizer + Scaler, enquanto colunas binárias (que já são 0/1) passam sem transformação.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-method">Método</span>
+          RobustScaler — Normalização resistente a outliers
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p><code>RobustScaler</code> normaliza subtraindo a mediana e dividindo pelo IQR (intervalo interquartil = Q3 − Q1). Como usa mediana e IQR em vez de média e desvio padrão, é resistente a outliers — valores extremos não distorcem a escala dos demais.</p>
+            <pre>X_scaled = (X - mediana) / IQR</pre>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Por que normalizar? O modelo trata todas as colunas como se fossem igualmente importantes. Se <code>balance</code> vai de -8000 a 100000 e <code>age</code> vai de 18 a 95, o modelo vai achar que saldo importa mais só porque os números são maiores.</p>
+            <p>Normalização coloca tudo na mesma escala. O <code>RobustScaler</code> faz isso usando a mediana (não a média), então um milionário na base não vai distorcer a escala de todos os outros clientes.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 6. VALIDAÇÃO E SELEÇÃO -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section" id="s6">
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div>
+        <div class="section-title">Validação e Seleção do Modelo</div>
+        <div class="section-sub">Como saber se o modelo aprendeu de verdade ou só decorou os dados</div>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-method">Método</span>
+          Train/Test Split — Separar dados de aprendizado e de avaliação
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Dividimos o dataset em treino (80%) e teste (20%) com <code>train_test_split(stratify=y)</code>. O parâmetro <code>stratify</code> garante que ambas as partes mantêm a mesma proporção de classes (11.7% yes / 88.3% no). O test set é isolado e só usado na avaliação final — nunca durante o treino ou calibração.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Imagine que você estuda para uma prova (treino) e depois faz a prova (teste). Se você estudasse com as mesmas questões da prova, tiraria 10 mas não teria aprendido nada — só decorou. O Train/Test Split separa: 80% das ligações são usadas para o modelo aprender, 20% ficam guardadas para testar se ele realmente aprendeu algo generalizável.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-method">Método</span>
+          StratifiedKFold — Validação cruzada sem vazar informação
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Cross-validation K-fold divide o treino em K partes (folds). Em cada iteração, K-1 folds treinam o modelo e 1 fold valida. Repete K vezes rotacionando o fold de validação. Resultado: K scores que estimam o desempenho médio e a variância. <code>Stratified</code> garante proporção de classes em cada fold — essencial para datasets desbalanceados.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Pense num time que quer escolher o melhor jogador. Em vez de fazer um único teste, eles fazem 5 jogos em diferentes condições (campo molhado, seco, à noite, etc.) e tiram a média. Assim a escolha é mais confiável do que um único jogo que pode ter tido sorte ou azar.</p>
+            <p>Com 5 folds, o modelo é testado em 5 "universos diferentes" dos dados de treino. Se a média for boa e a variância baixa, você confia que o modelo vai se sair bem em dados novos.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Conceito</span>
+          Overfitting e Underfitting
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p><strong>Overfitting</strong>: o modelo memoriza os dados de treino (incluindo ruído) e perde capacidade de generalização. Sinal: score alto no treino, baixo no teste. Causas: modelo muito complexo, poucos dados, sem regularização.</p>
+            <p><strong>Underfitting</strong>: o modelo é simples demais para capturar os padrões. Score baixo em treino e teste. A cross-validation é a ferramenta para detectar ambos.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p><strong>Overfitting</strong> é como um aluno que decorou as respostas específicas do simulado, mas não entendeu o conteúdo — na prova real com perguntas diferentes, vai mal.</p>
+            <p><strong>Underfitting</strong> é um aluno que nem estudou e não sabe responder nada.</p>
+            <p>O ideal é o meio-termo: um modelo que aprendeu os padrões gerais, não decorou os exemplos específicos.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="decision">
+        <div class="decision-label">Decisão Arquitetural — ADR-0003</div>
+        <h4>Por que esses 3 modelos? Por que ROC-AUC como métrica de seleção?</h4>
+        <p><strong>Os 3 modelos (Logistic Regression, Random Forest, Gradient Boosting)</strong> representam três famílias distintas: modelo linear (LR), ensemble de árvores paralelas (RF) e ensemble sequencial (GBM). Cobrir famílias diferentes aumenta a chance de identificar o melhor paradigma para os dados.</p>
+        <p><strong>ROC-AUC como métrica primária:</strong> independente de threshold, robusta a desbalanceamento, e mede a capacidade discriminativa geral do modelo — não depende de um ponto de corte arbitrário como 0.5.</p>
+        <p><strong>For dummies:</strong> ROC-AUC mede "o quão bem o modelo separa os dois grupos". Um AUC de 0.80 significa que, se você pegar um cliente aleatório que disse sim e um que disse não, o modelo coloca o "sim" na frente do "não" em 80% das vezes. Acurácia com desbalanceamento é enganosa — AUC não é.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 7. MÉTRICAS -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section" id="s7">
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div>
+        <div class="section-title">Métricas — O que cada número realmente quer dizer</div>
+        <div class="section-sub">Precision, Recall, F1, ROC-AUC — sem mistério</div>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Conceito</span>
+          A Matriz de Confusão — a base de tudo
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>A matriz de confusão cruza predições vs. realidade em 4 quadrantes:</p>
+            <table>
+              <tr><th></th><th>Previu: SIM</th><th>Previu: NÃO</th></tr>
+              <tr><td><strong>Real: SIM</strong></td><td>TP (True Positive)</td><td>FN (False Negative)</td></tr>
+              <tr><td><strong>Real: NÃO</strong></td><td>FP (False Positive)</td><td>TN (True Negative)</td></tr>
+            </table>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Pense num exame médico para detectar uma doença:</p>
+            <ul style="padding-left:18px;margin:8px 0;font-size:13.5px;">
+              <li><strong>True Positive (TP)</strong>: doente e teste deu positivo ✅</li>
+              <li><strong>True Negative (TN)</strong>: saudável e teste deu negativo ✅</li>
+              <li><strong>False Positive (FP)</strong>: saudável mas teste deu positivo ❌ (alarme falso)</li>
+              <li><strong>False Negative (FN)</strong>: doente mas teste deu negativo ❌ (perdeu o doente)</li>
+            </ul>
+            <p>No nosso caso: FN = cliente interessado que não foi contactado (perda de receita). FP = cliente sem interesse que foi contactado (custo de ligação desperdiçado).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Conceito</span>
+          Precision e Recall — O tradeoff fundamental
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p><strong>Precision</strong> = TP / (TP + FP): dos que o modelo disse "sim", qual fração realmente é sim?</p>
+            <p><strong>Recall</strong> = TP / (TP + FN): dos que realmente são "sim", qual fração o modelo detectou?</p>
+            <p>Há um tradeoff: aumentar recall geralmente diminui precision e vice-versa. O ponto ótimo depende do problema de negócio — o custo de um FN vs. o custo de um FP.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p><strong>Precision</strong>: "quando digo que alguém vai dizer sim, acerto com que frequência?" → eficiência das ligações.</p>
+            <p><strong>Recall</strong>: "de todos que diriam sim, quantos eu encontrei?" → cobertura de oportunidades.</p>
+            <p>Analogia com rede de pesca: uma rede de buraco pequeno tem alto recall (pega todos os peixes, mas também lixo — baixa precision). Uma rede de buraco grande tem alta precision (só pega peixes grandes), mas deixa escapar peixes menores (baixo recall).</p>
+            <p>No negócio bancário, <strong>recall é mais importante</strong>: cada cliente interessado que não foi contatado é receita perdida.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Conceito</span>
+          F1-Score e ROC-AUC
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p><strong>F1</strong> = 2 × (Precision × Recall) / (Precision + Recall): média harmônica entre precision e recall. Penaliza desbalanceamento entre as duas — um modelo com precision=1.0 e recall=0.01 tem F1=0.02 (ruim).</p>
+            <p><strong>ROC-AUC</strong>: Área sob a curva ROC (Receiver Operating Characteristic). A curva plota TPR (recall) vs FPR para todos os thresholds possíveis. AUC = 0.5 é aleatório, AUC = 1.0 é perfeito. Nosso modelo: AUC = 0.80.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p><strong>F1</strong> é um número que resume precision e recall em um só. Se um deles for muito baixo, o F1 vai ser baixo — é como a nota de um aluno que precisar ser bom nas duas matérias para passar.</p>
+            <p><strong>ROC-AUC</strong>: imagine ordenar todos os clientes do mais ao menos propenso a dizer sim segundo o modelo. AUC de 0.80 significa que se você sortear aleatoriamente um "sim" e um "não", o modelo vai ranquear o "sim" antes do "não" em 80% dos casos. É uma medida de capacidade de ordenação, não de classificação.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <div class="mval">0.80</div>
+          <div class="mlbl">ROC-AUC (test set)</div>
+        </div>
+        <div class="metric">
+          <div class="mval">0.51</div>
+          <div class="mlbl">Recall calibrado</div>
+        </div>
+        <div class="metric">
+          <div class="mval">0.47</div>
+          <div class="mlbl">Precision calibrada</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 8. CALIBRAÇÃO DE THRESHOLD -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section" id="s8">
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <div>
+        <div class="section-title">Calibração de Threshold</div>
+        <div class="section-sub">O ajuste fino que transformou recall de 23% em 51%</div>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Conceito</span>
+          O que é um Threshold de Decisão?
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Um classificador probabilístico (como GBM) gera <code>predict_proba(X)[:,1]</code> — uma probabilidade entre 0 e 1 de pertencer à classe positiva. O threshold é o ponto de corte: se probabilidade ≥ threshold → prevê "sim"; caso contrário, prevê "não". O default é 0.5, mas esse valor arbitrário não é necessariamente o ótimo.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>O modelo diz: "esse cliente tem 35% de chance de dizer sim". Mas 35% é alto ou baixo? Depende da régua que você usa. Se você ligar para todos com chance ≥ 50%, deixa muita gente de fora. Se baixar para ≥ 20%, faz mais ligações mas pega mais clientes interessados.</p>
+            <p>O threshold é essa régua. O default de 50% foi escolhido arbitrariamente — a calibração encontra a régua ideal para o seu objetivo de negócio.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-method">Método</span>
+          OOF Predictions — Calibrar sem usar o test set
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Out-Of-Fold (OOF) predictions: usamos <code>cross_val_predict(model, X_train, y_train, method="predict_proba")</code> com StratifiedKFold 5-fold. Para cada fold, as probabilidades são geradas pelo modelo treinado nos outros 4 folds — então cada amostra do treino recebe uma predição de um modelo que nunca a viu. Isso simula produção sem tocar no test set.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Imagine que você quer calibrar um termômetro mas só pode usar ele uma vez para a medição oficial. OOF é como usar outros termômetros como referência: você testa cada termômetro com leituras que ele nunca viu antes e ajusta a calibração com base nisso.</p>
+            <p>O truque: para cada cliente de treino, geramos a probabilidade usando um modelo que não usou aquele cliente para aprender. Então as probabilidades são "honestas" e podemos usá-las para calibrar o threshold sem fraudar o test set.</p>
+            <div class="alert alert-warning">
+              <strong>Por que não usar o test set para calibrar?</strong> Se você ajusta o threshold no test set e depois reporta o desempenho no mesmo test set, você está otimizando e avaliando no mesmo dado — isso infla os resultados. O test set deve ser usado SOMENTE para a avaliação final.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="compare">
+        <div class="compare-before">
+          <div class="compare-label">Threshold Padrão = 0.50</div>
+          <p>Recall: <strong>0.23</strong> — 77% dos interessados não contactados</p>
+          <p>Precision: <strong>0.60</strong></p>
+          <p>F1: <strong>0.33</strong></p>
+          <p>Taxa de contato eficaz: <strong>12%</strong></p>
+        </div>
+        <div class="compare-after">
+          <div class="compare-label">Threshold Calibrado = 0.1983</div>
+          <p>Recall: <strong>0.51</strong> — encontra 2× mais interessados</p>
+          <p>Precision: <strong>0.47</strong></p>
+          <p>F1: <strong>0.49</strong></p>
+          <p>Taxa de contato eficaz: <strong>47%</strong></p>
+        </div>
+      </div>
+
+      <div class="alert alert-success">
+        <strong>O impacto:</strong> Com o threshold padrão de 0.50, o modelo perde 77% dos clientes interessados. Ao calibrar para 0.1983, o recall sobe de 23% para 51%. A equipe de vendas passa a ser <strong>4× mais eficiente</strong> — 47 conversões a cada 100 ligações vs. 12 com chamadas aleatórias.
+      </div>
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Conceito</span>
+          Por que o GBM precisa de threshold baixo?
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>GradientBoostingClassifier não suporta <code>class_weight='balanced'</code> nativamente. Com 88% de negativos no treino, o modelo aprende a calibrar as probabilidades para refletir a distribuição real — a maioria dos "sim" tem probabilidade entre 0.15 e 0.40, não entre 0.50 e 1.0. O threshold de 0.5 corta acima dessa faixa, causando recall baixo. A calibração move o threshold para onde as probabilidades realmente vivem.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>O modelo é honesto: sabe que apenas 12% dos clientes dizem sim, então mesmo para um cliente "muito provável", ele diz "40% de chance" — não "90%". Se você usar a régua padrão de 50%, ninguém passa da régua.</p>
+            <p>É como um professor rigoroso que nunca dá mais que 7 de 10. Se a régua de aprovação for 7, quase ninguém passa — não porque os alunos são ruins, mas porque a escala de notas é diferente. Baixar a régua para 5 resolve o problema sem mudar a qualidade do ensino.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 9. ADRs -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section" id="s9">
+    <div class="section-header">
+      <div class="section-num">9</div>
+      <div>
+        <div class="section-title">ADRs — Architecture Decision Records</div>
+        <div class="section-sub">Por que documentar decisões é tão importante quanto escrever o código</div>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="concept">
+        <div class="concept-title">
+          <span class="badge-concept badge-term">Conceito</span>
+          O que é um ADR e por que ele existe?
+        </div>
+        <div class="concept-body">
+          <div class="layer layer-tech">
+            <div class="layer-label tech">⚙ Explicação Técnica</div>
+            <p>Um ADR (Architecture Decision Record) é um documento curto e estruturado que registra uma decisão arquitetural significativa: o contexto, as opções consideradas, a decisão tomada e suas consequências. Formato: <code>ADR-NNNN-titulo-kebab-case.md</code>. Campos obrigatórios: contexto, opções (≥2), decisão com justificativa, consequências.</p>
+            <p>ADRs são imutáveis: uma decisão supersedida é marcada como <em>superseded by ADR-XXXX</em>, nunca deletada. Isso preserva o histórico de raciocínio.</p>
+          </div>
+          <div class="layer layer-dummies">
+            <div class="layer-label dummies">🎯 For Dummies</div>
+            <p>Imagine que você herda um projeto de outra pessoa e o código faz algo que parece estranho. Você pensa: "por que fizeram assim? Posso mudar para a forma mais óbvia?" Sem ADR, você não sabe se a forma "estranha" foi um capricho ou uma decisão crítica com motivo sério.</p>
+            <p>ADR é o bilhete que o desenvolvedor anterior deixou dizendo: "Fiz assim porque tentamos a alternativa X e deu problema Y. Se você mudar, vai enfrentar o mesmo problema." Economiza horas de debugging e reuniões.</p>
+            <div class="alert alert-info">
+              <strong>Regra prática:</strong> Se alguém olhar o código daqui a 6 meses e perguntar "por que fizeram assim?", a resposta deveria estar num ADR.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 20px;">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;color:#2c3e50;">Todas as decisões documentadas neste projeto</h3>
+        <table>
+          <tr><th>ID</th><th>Decisão</th><th>Por que importa</th></tr>
+          <tr>
+            <td><code>A</code></td>
+            <td>Remover <code>duration</code> por data leakage</td>
+            <td>Sem isso, o modelo seria inutilizável em produção — usaria dado que não existe antes da ligação</td>
+          </tr>
+          <tr>
+            <td><code>B</code></td>
+            <td>Tratar <code>poutcome="unknown"</code> como missing implícito</td>
+            <td>81.7% de unknowns distorceria qualquer encoding simples</td>
+          </tr>
+          <tr>
+            <td><code>C</code></td>
+            <td>Criar <code>contacted_before</code> e <code>previous_outcome_success</code></td>
+            <td>Extrai sinal claro do caos de pdays=-1 e poutcome multi-categoria</td>
+          </tr>
+          <tr>
+            <td><code>D</code></td>
+            <td>Encoding ordinal para education</td>
+            <td>Há ordem real: primary &lt; secondary &lt; tertiary. One-hot destruiria essa informação</td>
+          </tr>
+          <tr>
+            <td><code>E</code></td>
+            <td>Remover duplicatas após wrangling</td>
+            <td>Encoding one-hot pode criar linhas idênticas que não existiam no original</td>
+          </tr>
+          <tr>
+            <td><code>F (ADR-0002)</code></td>
+            <td>Mover scaling para sklearn.Pipeline</td>
+            <td>Scaling no wrangling = data leakage do test set nos parâmetros de normalização</td>
+          </tr>
+          <tr>
+            <td><code>G (ADR-0003)</code></td>
+            <td>3 modelos de famílias distintas (LR, RF, GBM)</td>
+            <td>Cobrir paradigmas diferentes maximiza chances de encontrar o melhor para os dados</td>
+          </tr>
+          <tr>
+            <td><code>H</code></td>
+            <td>StratifiedKFold 5-fold para seleção</td>
+            <td>Preserva proporção de classes por fold — essencial com 88%/12% de desbalanceamento</td>
+          </tr>
+          <tr>
+            <td><code>I</code></td>
+            <td>ROC-AUC como métrica primária de seleção</td>
+            <td>Independente de threshold, robusta a desbalanceamento</td>
+          </tr>
+          <tr>
+            <td><code>J</code></td>
+            <td>Winsorizer em módulo separado (<code>preprocessors.py</code>)</td>
+            <td>Classes em <code>__main__</code> não são deserializáveis pelo pickle fora do script de treino</td>
+          </tr>
+          <tr>
+            <td><code>K</code></td>
+            <td>GradientBoosting como modelo final</td>
+            <td>ROC-AUC CV mais alto (0.7955) e melhor generalização vs. RF e LR</td>
+          </tr>
+          <tr>
+            <td><code>L</code></td>
+            <td>Calibração de threshold via OOF no treino</td>
+            <td>Encontra threshold ótimo sem contaminar o test set reservado para avaliação final</td>
+          </tr>
+          <tr>
+            <td><code>M</code></td>
+            <td>Threshold recomendado = 0.1983 (recall ≥ 50%)</td>
+            <td>Negócio prioriza recall sobre precision: perder cliente interessado é pior que ligar para não interessado</td>
+          </tr>
+          <tr>
+            <td><code>N</code></td>
+            <td>Threshold máx-F1 = 0.1689 como alternativa</td>
+            <td>Se precision importar mais, usar esse threshold equilibra melhor os dois indicadores</td>
+          </tr>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- 10. RESULTADO FINAL -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="section" id="s10">
+    <div class="section-header">
+      <div class="section-num">10</div>
+      <div>
+        <div class="section-title">O Resultado Final</div>
+        <div class="section-sub">Do dado bruto ao modelo em produção — visão geral do pipeline completo</div>
+      </div>
+    </div>
+    <div class="section-body">
+
+      <div class="flow">
+        <div class="flow-step">bank-full.csv<br><small style="opacity:.7">45.211 registros</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">EDA<br><small style="opacity:.7">entender os dados</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">Wrangling<br><small style="opacity:.7">limpar e transformar</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">Train/Test Split<br><small style="opacity:.7">80% / 20%</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">sklearn Pipeline<br><small style="opacity:.7">winsorize → scale → clf</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">CV 5-fold<br><small style="opacity:.7">selecionar modelo</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">Threshold OOF<br><small style="opacity:.7">calibrar corte</small></div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step" style="background:#27ae60;">Modelo em Produção<br><small style="opacity:.7">threshold=0.1983</small></div>
+      </div>
+
+      <div style="margin-top:28px;">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;color:#2c3e50;">O que entregar para usar o modelo</h3>
+        <pre>import joblib
+from preprocessors import Winsorizer   # importante: importar antes de carregar
+
+model = joblib.load("model_pipeline.pkl")
+
+# novos clientes (já wrangled, sem duration, sem pdays/poutcome)
+probas = model.predict_proba(X_new)[:, 1]
+
+THRESHOLD = 0.1983
+predictions = (probas >= THRESHOLD).astype(int)
+# 1 = ligar, 0 = não ligar</pre>
+      </div>
+
+      <div style="margin-top:24px;">
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:16px;color:#2c3e50;">Resumo das lições aprendidas</h3>
+        <table>
+          <tr><th>Lição</th><th>O que significa na prática</th></tr>
+          <tr>
+            <td>Data leakage é silencioso</td>
+            <td>O modelo parece ótimo no treino e é inútil em produção. Sempre verifique se uma coluna só existe <em>após</em> o evento que você quer prever.</td>
+          </tr>
+          <tr>
+            <td>Acurácia engana em dados desbalanceados</td>
+            <td>88% de acurácia pode ser atingido sem aprender nada. Use ROC-AUC, F1 e recall como métricas principais.</td>
+          </tr>
+          <tr>
+            <td>Threshold padrão de 0.5 não é ótimo</td>
+            <td>Sempre calibre o threshold com base no objetivo de negócio (recall vs. precision) usando OOF — nunca o test set.</td>
+          </tr>
+          <tr>
+            <td>sklearn.Pipeline é obrigatório, não opcional</td>
+            <td>Transformações fora do Pipeline levam a leakage. Dentro dele, leakage é impossível por design.</td>
+          </tr>
+          <tr>
+            <td>EDA primeiro, modelo depois</td>
+            <td>Horas de EDA economizam dias de debugging. Surpresas descobertas durante EDA (leakage, sentinelas) mudam fundamentalmente o que o modelo pode aprender.</td>
+          </tr>
+          <tr>
+            <td>Documente as decisões</td>
+            <td>ADRs são para você do futuro e para sua equipe. Código não explica por que foi escolhido — o ADR explica.</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="alert alert-info" style="margin-top: 24px;">
+        <strong>Para o iniciante que leu até aqui:</strong> Machine Learning não é mágica — é disciplina. 80% do trabalho é entender os dados, limpar, documentar decisões e evitar armadilhas clássicas. O algoritmo em si (GBM, RF, etc.) é apenas os últimos 20%. Domine a fundação e os modelos vêm naturalmente.
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<footer>Gerado por Claude Code &middot; Bank Marketing Analysis Pipeline &middot; 2026-04-08</footer>
+
+</body>
+</html>

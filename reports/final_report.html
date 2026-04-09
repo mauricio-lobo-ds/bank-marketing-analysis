@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatório Executivo — Bank Marketing</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f6fa; color: #2d3436; font-size: 14px; line-height: 1.6; }
+
+  header { background: linear-gradient(135deg, #1a3a5c 0%, #2c3e50 100%); color: #fff; padding: 40px; }
+  header h1 { font-size: 26px; font-weight: 700; }
+  header .subtitle { margin-top: 8px; font-size: 14px; color: #b2bec3; }
+  header .meta { margin-top: 16px; display: flex; gap: 24px; flex-wrap: wrap; }
+  header .meta span { font-size: 12px; color: #dfe6e9; }
+  header .meta strong { color: #fff; }
+
+  nav { background: #2c3e50; padding: 0 40px; border-top: 1px solid #34495e; }
+  nav a { display: inline-block; color: #b2bec3; text-decoration: none; padding: 12px 16px; font-size: 13px; font-weight: 500; }
+  nav a:hover { color: #fff; background: #34495e; }
+
+  .container { max-width: 1000px; margin: 0 auto; padding: 40px 24px; }
+
+  h2 { font-size: 18px; font-weight: 700; color: #1a3a5c; margin-bottom: 16px; padding-bottom: 10px;
+       border-bottom: 3px solid #3498db; }
+  h3 { font-size: 14px; font-weight: 700; color: #2d3436; margin: 20px 0 8px; text-transform: uppercase;
+       letter-spacing: .04em; }
+
+  section { background: #fff; border-radius: 10px; padding: 32px; margin-bottom: 28px;
+            box-shadow: 0 1px 6px rgba(0,0,0,.07); }
+
+  /* KPIs */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi { background: #f8f9fa; border-radius: 8px; padding: 20px; text-align: center; border-top: 3px solid #3498db; }
+  .kpi .val { font-size: 30px; font-weight: 800; color: #1a3a5c; }
+  .kpi .lbl { font-size: 11px; color: #636e72; margin-top: 4px; text-transform: uppercase; letter-spacing: .04em; }
+  .kpi.accent { border-top-color: #00b894; }
+  .kpi.accent .val { color: #00b894; }
+  .kpi.warn { border-top-color: #e17055; }
+  .kpi.warn .val { color: #e17055; }
+
+  /* Tabelas */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  thead tr { background: #eaf0fb; }
+  th { text-align: left; padding: 10px 14px; font-weight: 700; color: #1a3a5c; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+  td { padding: 9px 14px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f8fbff; }
+  .highlight-row td { background: #eafaf1 !important; font-weight: 600; }
+
+  /* Insights */
+  .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .insight { border-radius: 8px; padding: 16px 20px; }
+  .insight.green  { background: #eafaf1; border-left: 4px solid #00b894; }
+  .insight.blue   { background: #eaf4fb; border-left: 4px solid #3498db; }
+  .insight.orange { background: #fdf2e9; border-left: 4px solid #e67e22; }
+  .insight.red    { background: #fdedec; border-left: 4px solid #e74c3c; }
+  .insight h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+  .insight.green h4  { color: #00b894; }
+  .insight.blue h4   { color: #2980b9; }
+  .insight.orange h4 { color: #e67e22; }
+  .insight.red h4    { color: #e74c3c; }
+  .insight ul { padding-left: 16px; }
+  .insight li { margin-bottom: 4px; font-size: 13px; }
+
+  /* ROI */
+  .roi-box { background: linear-gradient(135deg, #eaf4fb, #f8f9fa); border-radius: 10px;
+             padding: 24px; border: 1px solid #d6eaf8; }
+  .roi-row { display: flex; justify-content: space-between; align-items: center;
+             padding: 10px 0; border-bottom: 1px solid #e8f4fb; }
+  .roi-row:last-child { border-bottom: none; }
+  .roi-label { font-size: 13px; color: #636e72; }
+  .roi-val { font-size: 16px; font-weight: 700; color: #1a3a5c; }
+  .roi-val.green { color: #00b894; }
+
+  /* Modelo */
+  .model-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .threshold-card { border-radius: 8px; padding: 20px; border: 2px solid #dfe6e9; }
+  .threshold-card.recommended { border-color: #00b894; background: #eafaf1; }
+  .threshold-card h4 { font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+  .threshold-card.recommended h4 { color: #00b894; }
+  .metric-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; }
+  .metric-row .m-label { color: #636e72; }
+  .metric-row .m-val { font-weight: 600; }
+
+  /* Limitações / próximos passos */
+  .steps { counter-reset: step; }
+  .step-item { display: flex; gap: 14px; margin-bottom: 16px; }
+  .step-num { min-width: 28px; height: 28px; border-radius: 50%; background: #1a3a5c;
+              color: #fff; font-size: 12px; font-weight: 700; display: flex;
+              align-items: center; justify-content: center; margin-top: 2px; }
+  .step-body strong { display: block; margin-bottom: 3px; }
+  .step-body p { font-size: 13px; color: #636e72; }
+
+  .tag { display: inline-block; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 700; margin-right: 4px; }
+  .tag-high { background: #fdecea; color: #c0392b; }
+  .tag-med  { background: #fef9e7; color: #d35400; }
+  .tag-low  { background: #eafaf1; color: #1e8449; }
+
+  code { background: #f0f4f8; padding: 2px 6px; border-radius: 3px; font-size: 12px; font-family: 'Courier New', monospace; }
+
+  footer { text-align: center; font-size: 12px; color: #b2bec3; padding: 32px; margin-top: 8px; }
+  footer a { color: #3498db; text-decoration: none; }
+</style>
+</head>
+<body>
+<style id="sitenav-style">
+  #sitenav { background: #1a2a3a; padding: 0 32px; position: sticky; top: 0;
+             z-index: 9999; border-bottom: 2px solid #0d1b26;
+             font-family: 'Segoe UI', Arial, sans-serif; }
+  #sitenav a { display: inline-block; color: #8fa8c0; text-decoration: none;
+               padding: 11px 16px; font-size: 13px; font-weight: 500;
+               border-bottom: 3px solid transparent; box-sizing: border-box;
+               transition: color .15s, background .15s; }
+  #sitenav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+  #sitenav a.nav-active { color: #fff; border-bottom-color: #3498db; }
+</style>
+<nav id="sitenav">
+  <a href="index.html">Pipeline</a>
+  <a href="eda_bank_full.html">EDA</a>
+  <a href="wrangling_bank_full.html">Wrangling</a>
+  <a href="modeling_bank_full.html">Modelagem</a>
+  <a href="calibration_bank_full.html">Calibracao</a>
+  <a href="final_report.html">Relatorio Final</a>
+  <a href="expert_review.html">Parecer Expert</a>
+  <a href="gestor_report.html">Visao do Gestor</a>
+  <a href="dummies_guide.html">Guia For Dummies</a>
+</nav>
+<script>
+  (function(){
+    var page = location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sitenav a').forEach(function(a){
+      if (a.getAttribute('href') === page) a.classList.add('nav-active');
+    });
+  })();
+</script>
+
+
+
+<header>
+  <h1>Bank Marketing — Relatório Executivo Final</h1>
+  <div class="subtitle">Análise preditiva de adesão a depósito a prazo · Campanha de telemarketing</div>
+  <div class="meta">
+    <span><strong>Dataset</strong> bank-full.csv · 45.211 registros</span>
+    <span><strong>Modelo</strong> GradientBoosting · ROC-AUC 0.80</span>
+    <span><strong>Threshold recomendado</strong> 0.1983 (recall 51%)</span>
+    <span><strong>Data</strong> 2026-04-08</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- ===== 1. CONTEXTO ===== -->
+  <section>
+    <h2>1. Problema de Negócio</h2>
+    <p>Uma instituição financeira conduz campanhas de telemarketing para vender
+    <strong>depósitos a prazo</strong> a seus clientes. A cada campanha, operadores ligam
+    para uma lista de clientes e registram se o cliente aceitou (<em>yes</em>) ou
+    recusou (<em>no</em>). O objetivo deste projeto é construir um modelo preditivo que
+    <strong>identifique antecipadamente os clientes com maior propensão de adesão</strong>,
+    permitindo priorizar a lista de contatos e aumentar a eficiência da campanha.</p>
+
+    <br>
+    <div class="kpi-grid">
+      <div class="kpi warn">
+        <div class="val">45.211</div>
+        <div class="lbl">Clientes contactados</div>
+      </div>
+      <div class="kpi warn">
+        <div class="val">11,7%</div>
+        <div class="lbl">Taxa de adesão histórica</div>
+      </div>
+      <div class="kpi accent">
+        <div class="val">51%</div>
+        <div class="lbl">Recall com modelo calibrado</div>
+      </div>
+      <div class="kpi accent">
+        <div class="val">~4×</div>
+        <div class="lbl">Ganho de eficiência</div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:#636e72;">
+      <em>Eficiência calculada como: precision do modelo (47%) ÷ taxa de adesão histórica (11,7%) ≈ 4×.
+      A cada 100 ligações guiadas pelo modelo, ~47 resultam em adesão, contra ~12 sem o modelo.</em>
+    </p>
+  </section>
+
+  <!-- ===== 2. PERFIL DO CLIENTE ===== -->
+  <section>
+    <h2>2. Perfil do Cliente com Maior Propensão de Adesão</h2>
+    <p style="margin-bottom:20px;">Achados da análise exploratória de dados (EDA) que
+    descrevem quem tende a aderir à campanha.</p>
+
+    <div class="insight-grid">
+      <div class="insight green">
+        <h4>Ocupação</h4>
+        <ul>
+          <li><strong>Estudantes: 28,7%</strong> de taxa de adesão</li>
+          <li><strong>Aposentados: 22,8%</strong> de taxa de adesão</li>
+          <li>Blue-collar: apenas 7,3% — menor taxa</li>
+        </ul>
+      </div>
+      <div class="insight blue">
+        <h4>Campanha Anterior</h4>
+        <ul>
+          <li><strong>poutcome=success: 64,7%</strong> de adesão</li>
+          <li>Clientes já convertidos antes são 5× mais propensos</li>
+          <li>Nunca contactados antes: taxa próxima à média</li>
+        </ul>
+      </div>
+      <div class="insight green">
+        <h4>Mês de Contato</h4>
+        <ul>
+          <li><strong>Mar/Dez/Set/Out:</strong> taxas de 44–52%</li>
+          <li><strong>Mai/Jul:</strong> taxas abaixo de 10%</li>
+          <li>Sazonalidade clara: evitar maio e julho</li>
+        </ul>
+      </div>
+      <div class="insight orange">
+        <h4>Faixa Etária</h4>
+        <ul>
+          <li>Jovens (&lt;30) e idosos (&gt;60) aderem mais</li>
+          <li>Faixa 35–55 tem menor propensão relativa</li>
+          <li>Distribuição bimodal confirmada por KDE</li>
+        </ul>
+      </div>
+    </div>
+
+    <br>
+    <h3>Taxa de adesão por ocupação</h3>
+    <table>
+      <thead><tr><th>Ocupação</th><th>Taxa de Adesão</th><th>Interpretação</th></tr></thead>
+      <tbody>
+        <tr><td>student</td><td><strong>28,7%</strong></td><td>Alta liquidez, abertura a produtos financeiros novos</td></tr>
+        <tr><td>retired</td><td><strong>22,8%</strong></td><td>Perfil conservador, preferência por investimento seguro</td></tr>
+        <tr><td>unemployed</td><td>15,5%</td><td>Necessidade de reserva financeira</td></tr>
+        <tr><td>management</td><td>13,8%</td><td>Acima da média</td></tr>
+        <tr><td>blue-collar</td><td>7,3%</td><td>Menor propensão — priorizar menos</td></tr>
+        <tr><td>entrepreneur</td><td>8,3%</td><td>Abaixo da média</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===== 3. MODELO ===== -->
+  <section>
+    <h2>3. Modelo Preditivo</h2>
+
+    <h3>Algoritmo selecionado</h3>
+    <p style="margin-bottom:16px;">Após comparação de três algoritmos via
+    cross-validation estratificado (5-fold), o <strong>GradientBoosting</strong>
+    foi selecionado por apresentar maior ROC-AUC — métrica que avalia a
+    capacidade de ranqueamento independentemente do threshold de decisão.</p>
+
+    <table>
+      <thead><tr><th>Modelo</th><th>ROC-AUC (CV)</th><th>F1 (CV)</th><th>Recall (CV)</th><th>Precision (CV)</th></tr></thead>
+      <tbody>
+        <tr class="highlight-row"><td>GradientBoosting ✓</td><td>0.7955</td><td>0.337</td><td>0.229</td><td>0.636</td></tr>
+        <tr><td>RandomForest</td><td>0.7805</td><td>0.316</td><td>0.211</td><td>0.627</td></tr>
+        <tr><td>LogisticRegression</td><td>0.7648</td><td>0.372</td><td>0.631</td><td>0.264</td></tr>
+      </tbody>
+    </table>
+
+    <br>
+    <h3>Calibração de threshold</h3>
+    <p style="margin-bottom:16px;">Com threshold padrão (0.50), o modelo tem recall
+    de apenas 23% — deixa 77% dos clientes interessados sem contato. A calibração
+    encontrou dois thresholds candidatos usando predições out-of-fold no treino
+    (o test set não foi utilizado na seleção do threshold).</p>
+
+    <div class="model-comparison">
+      <div class="threshold-card">
+        <h4>Threshold Padrão: 0.50</h4>
+        <div class="metric-row"><span class="m-label">Recall</span><span class="m-val" style="color:#e17055">23%</span></div>
+        <div class="metric-row"><span class="m-label">Precision</span><span class="m-val">60%</span></div>
+        <div class="metric-row"><span class="m-label">F1</span><span class="m-val">0.33</span></div>
+        <div class="metric-row"><span class="m-label">ROC-AUC</span><span class="m-val">0.80</span></div>
+        <p style="margin-top:10px;font-size:12px;color:#636e72;">
+          Alta precisão, mas 77% dos clientes interessados não são identificados.
+          Inadequado para otimização de campanha.
+        </p>
+      </div>
+      <div class="threshold-card recommended">
+        <h4>Threshold Recomendado: 0.1983 ★</h4>
+        <div class="metric-row"><span class="m-label">Recall</span><span class="m-val" style="color:#00b894">51%</span></div>
+        <div class="metric-row"><span class="m-label">Precision</span><span class="m-val">47%</span></div>
+        <div class="metric-row"><span class="m-label">F1</span><span class="m-val">0.49</span></div>
+        <div class="metric-row"><span class="m-label">ROC-AUC</span><span class="m-val">0.80</span></div>
+        <p style="margin-top:10px;font-size:12px;color:#1e8449;">
+          Dobra o recall. A cada 100 ligações priorizadas pelo modelo, ~47 resultam
+          em adesão — vs ~12 sem priorização.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. GANHO OPERACIONAL ===== -->
+  <section>
+    <h2>4. Ganho Operacional Estimado</h2>
+    <p style="margin-bottom:20px;">Simulação baseada no dataset histórico (9.039 clientes
+    no test set, 1.058 convertíveis).</p>
+
+    <div class="roi-box">
+      <div class="roi-row">
+        <span class="roi-label">Total de clientes no test set</span>
+        <span class="roi-val">9.039</span>
+      </div>
+      <div class="roi-row">
+        <span class="roi-label">Clientes que aderiram (y=1)</span>
+        <span class="roi-val">1.058 (11,7%)</span>
+      </div>
+      <div class="roi-row">
+        <span class="roi-label">Sem modelo: ligações para atingir 539 conversões</span>
+        <span class="roi-val">~4.607 ligações (taxa 11,7%)</span>
+      </div>
+      <div class="roi-row">
+        <span class="roi-label">Com modelo (threshold 0.1983): ligações feitas</span>
+        <span class="roi-val">1.146 ligações (607 FP + 539 TP)</span>
+      </div>
+      <div class="roi-row">
+        <span class="roi-label">Conversões obtidas</span>
+        <span class="roi-val">539 (recall 51%)</span>
+      </div>
+      <div class="roi-row">
+        <span class="roi-label">Redução de ligações para mesma conversão</span>
+        <span class="roi-val green">−75% menos ligações</span>
+      </div>
+      <div class="roi-row">
+        <span class="roi-label">Eficiência por ligação</span>
+        <span class="roi-val green">47% de hit rate (vs 11,7% sem modelo)</span>
+      </div>
+    </div>
+
+    <p style="margin-top:16px;font-size:13px;color:#636e72;">
+      <em>* Os 49% de clientes interessados não identificados pelo modelo (recall=51%)
+      representam oportunidades perdidas. O tradeoff precision×recall pode ser
+      ajustado via threshold conforme o custo operacional de cada ligação.</em>
+    </p>
+  </section>
+
+  <!-- ===== 5. COMO USAR ===== -->
+  <section>
+    <h2>5. Como Usar o Modelo na Próxima Campanha</h2>
+
+    <div class="steps">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <strong>Preparar os dados dos novos clientes</strong>
+          <p>Exportar as mesmas variáveis do dataset original (exceto <code>duration</code>
+          — que só existe após a ligação). O modelo aceita os dados brutos —
+          o pré-processamento está embutido no pipeline serializado.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <strong>Gerar scores de propensão</strong>
+          <p>Carregar <code>models/best_model.joblib</code> e executar
+          <code>model.predict_proba(X_new)[:, 1]</code>. O resultado é um score
+          entre 0 e 1 para cada cliente.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <strong>Priorizar a lista de contatos</strong>
+          <p>Ordenar clientes por score decrescente. Contactar os clientes com
+          score &gt;= 0.1983 (threshold recomendado). Ajuste o threshold conforme
+          a capacidade operacional da campanha: threshold maior = menos ligações,
+          menor recall; threshold menor = mais ligações, maior recall.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <strong>Monitorar e realimentar</strong>
+          <p>Registrar os resultados reais de cada campanha. Após ~10.000 novos
+          registros, retreinar o modelo com os dados mais recentes. Verificar se
+          a distribuição das features mudou (data drift) antes de cada nova campanha.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 6. LIMITAÇÕES ===== -->
+  <section>
+    <h2>6. Limitações e Próximos Passos</h2>
+
+    <table>
+      <thead><tr><th>Item</th><th>Prioridade</th><th>Descrição</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>Threshold ajustável por campanha</td>
+          <td><span class="tag tag-high">Alta</span></td>
+          <td>O threshold 0.1983 é uma recomendação inicial. Campanhas com menor
+          orçamento devem usar threshold maior; campanhas agressivas, menor.
+          Definir um SLA operacional (ex: "ligar para no máximo X clientes/dia")
+          e derivar o threshold a partir disso.</td>
+        </tr>
+        <tr>
+          <td>Recall de 51% — 49% ainda perdido</td>
+          <td><span class="tag tag-high">Alta</span></td>
+          <td>O modelo não identifica metade dos clientes interessados.
+          Hyperparameter tuning e features adicionais (ex: dados de transações,
+          histórico de produtos) podem aumentar o recall sem sacrificar precision.</td>
+        </tr>
+        <tr>
+          <td>Variável <code>duration</code> excluída</td>
+          <td><span class="tag tag-med">Média</span></td>
+          <td>A duração da ligação é o preditor mais forte, mas só é conhecida
+          após o contato — não pode ser usada em produção para priorização.
+          Pode ser usada post-hoc para identificar perfis de clientes que
+          "engajam" na conversa mas não convertem.</td>
+        </tr>
+        <tr>
+          <td>Data drift</td>
+          <td><span class="tag tag-med">Média</span></td>
+          <td>O dataset não possui data explícita de ano. A distribuição de
+          <code>month</code> (jan–dez) pode variar entre campanhas. Monitorar
+          a distribuição das features a cada nova campanha antes de aplicar
+          o modelo.</td>
+        </tr>
+        <tr>
+          <td>Hyperparameter tuning</td>
+          <td><span class="tag tag-low">Baixa</span></td>
+          <td>O GradientBoosting foi treinado com hiperparâmetros razoáveis
+          mas não otimizados. GridSearchCV ou Optuna podem melhorar o
+          ROC-AUC em ~2–5 pontos percentuais.</td>
+        </tr>
+        <tr>
+          <td>Interpretabilidade (SHAP)</td>
+          <td><span class="tag tag-low">Baixa</span></td>
+          <td>Feature importances globais estão no relatório de modelagem.
+          Para explicações individuais por cliente (ex: "por que este cliente
+          foi selecionado"), implementar SHAP values.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ===== 7. INVENTÁRIO ===== -->
+  <section>
+    <h2>7. Inventário de Artefatos</h2>
+    <table>
+      <thead><tr><th>Artefato</th><th>Localização</th><th>Descrição</th></tr></thead>
+      <tbody>
+        <tr><td>Dataset original</td><td><code>data/bank-full.csv</code></td><td>45.211 registros · 17 colunas</td></tr>
+        <tr><td>Dataset limpo</td><td><code>data/processed/bank_clean.csv</code></td><td>45.195 registros · 42 colunas (encodado, sem scaling)</td></tr>
+        <tr><td>Modelo serializado</td><td><code>models/best_model.joblib</code></td><td>sklearn Pipeline (Winsorizer + RobustScaler + GBM)</td></tr>
+        <tr><td>Metadados do modelo</td><td><code>models/best_model_meta.json</code></td><td>ROC-AUC, F1, recall no test set</td></tr>
+        <tr><td>Metadados de threshold</td><td><code>models/threshold_meta.json</code></td><td>Thresholds max-F1 e recall-target com métricas</td></tr>
+        <tr><td>Resultados de CV</td><td><code>models/cv_results.json</code></td><td>Comparação dos 3 modelos em 5-fold CV</td></tr>
+        <tr><td>Transformador Winsorizer</td><td><code>preprocessors.py</code></td><td>Classe sklearn-compatible para deserialização do modelo</td></tr>
+        <tr><td>Scripts reproduzíveis</td><td><code>eda_bank_full.py · wrangling.py · modeling.py · calibration.py</code></td><td>Pipeline completo reproduzível</td></tr>
+        <tr><td>Testes</td><td><code>test_data_quality.py · test_wrangling.py · test_modeling.py</code></td><td>84 testes · 100% passando</td></tr>
+        <tr><td>ADRs</td><td><code>arc/decisions/ADR-0001 a ADR-0003</code></td><td>Registro de decisões arquiteturais</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</div>
+
+<footer>
+  Análise conduzida com Python · pandas · scikit-learn · matplotlib &nbsp;|&nbsp;
+  <a href="index.html">Ver pipeline completo</a> &nbsp;|&nbsp; 2026-04-08
+</footer>
+
+</body>
+</html>
